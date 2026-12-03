@@ -8,3 +8,9 @@
 .h-film-sound{position:absolute;right:24px;bottom:24px;padding:10px 16px;border:1px solid #ffffff66;border-radius:999px;background:#161616cc;color:#fff;font:600 13px/1.4 inherit;cursor:pointer}
 .h-film-sound:focus-visible{outline:3px solid #ffe500;outline-offset:3px}
 @media(max-width:560px){.h-film-sound{right:12px;bottom:12px;padding:8px 12px;font-size:12px}}
+
+.h-film-sound{display:grid;place-items:center;width:44px;height:44px;padding:0}
+.h-film-sound svg{display:block}
+.h-film-sound .sound-on{display:none}
+.h-film-sound[aria-pressed="true"] .sound-off{display:none}
+.h-film-sound[aria-pressed="true"] .sound-on{display:inline}
