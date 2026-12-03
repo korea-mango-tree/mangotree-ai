@@ -7,6 +7,9 @@ const films=[
 ];
 let current=0;
 video.loop=false;
+video.defaultPlaybackRate=1.5;
+video.playbackRate=1.5;
+video.addEventListener('loadedmetadata',()=>{video.playbackRate=1.5;});
 video.addEventListener('ended',()=>{
   current=(current+1)%films.length;
   video.src=films[current].src;
