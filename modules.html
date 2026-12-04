@@ -228,7 +228,7 @@ const MOD_INFO={
     card.setAttribute('role','button');
     card.setAttribute('tabindex','0');
     card.setAttribute('aria-haspopup','dialog');
-    card.setAttribute('aria-label',key+' 모듈 설명 보기');
+    // 이름은 카드에 보이는 글(제목·설명·「자세히」)에서 그대로 만든다(WCAG 2.5.3 보이는 글자가 이름에 포함). 팝업 여부는 aria-haspopup 으로 알린다.
     var go=document.createElement('span');go.className='mgo';go.textContent='자세히 →';card.appendChild(go);
     card.addEventListener('click',function(){open(card,key);});
     card.addEventListener('keydown',function(e){
