@@ -44,8 +44,10 @@ async function loadFromApi(){
     const items=json&&json.status==='success'&&json.data&&Array.isArray(json.data.items)?json.data.items:[];
     const cards=items.map(buildCard).filter(Boolean);
     if(!cards.length)throw new Error('빈 응답');
-    // API에는 AI 영상(유튜브)이 없으므로 HTML의 영상 카드를 남겨, API 카드 4개마다 1개씩 섞어 넣는다(AI 영상 탭이 비지 않게).
-    const videos=[...list.querySelectorAll('.pf-video')],mixed=[];
+    // HTML의 영상 카드를 남겨, API 카드 4개마다 1개씩 섞어 넣는다(AI 영상 탭이 비지 않게).
+    // API에도 AI 영상이 오면(2026-12 부터) 같은 유튜브 영상의 HTML 카드는 빼서 두 번 나오지 않게 한다.
+    const apiYt=new Set(items.map(it=>String(it.youtubeId||'')).filter(Boolean));
+    const videos=[...list.querySelectorAll('.pf-video')].filter(v=>{const m=/[?&]v=([\w-]+)|youtu\.be\/([\w-]+)|shorts\/([\w-]+)/.exec((v.querySelector('a[href]')||{}).href||'');const id=m&&(m[1]||m[2]||m[3]);return !(id&&apiYt.has(id));}),mixed=[];
     cards.forEach((c,i)=>{mixed.push(c);if(i%4===3&&videos.length)mixed.push(videos.shift());});
     mixed.push(...videos);
     list.replaceChildren(...mixed);
