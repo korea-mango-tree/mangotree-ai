@@ -560,3 +560,6 @@ body.mdl-lock{overflow:hidden}
 .pf-modal:has(.pf-modal-site:not([hidden])) .pf-modal-body{padding-bottom:96px}
 @media(max-width:560px){.pf-modal-site{bottom:16px;font-size:15px;padding:0 20px}}
 .x-link-url{margin-left:8px;font-weight:500;color:inherit;opacity:.75}
+/* 포트폴리오 「쇼츠 · 릴스」 카드: 세로(9:16) 썸네일 */
+.pf-short img{aspect-ratio:9/16;height:auto;object-fit:cover}
+.pf-short .video-play{margin-top:88.89%} /* 9:16 썸네일 세로 가운데(폭 × 16/9 ÷ 2) */
