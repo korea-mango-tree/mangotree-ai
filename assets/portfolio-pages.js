@@ -56,6 +56,35 @@ async function loadFromApi(){
   }finally{clearTimeout(timer);list.removeAttribute('aria-busy');}
 }
 
+// 쇼츠·릴스: 망고트리 영상 게시판 「릴스ㆍ쇼츠」 분류(bo_table=video&sca=릴스ㆍ쇼츠)를 /api/board-shorts 가 읽어 준다.
+// 카드는 data-cat="shorts" 로 목록 끝에 붙이고, 누르면 유튜브 쇼츠가 새 창으로 열린다. 실패하면 탭은 「작업물이 없습니다」 안내.
+const SHORTS_API='/api/board-shorts';
+function buildShort(it){
+  const title=String(it.title||''),link=safeUrl(it.link),thumb=safeUrl(it.thumb),fb=safeUrl(it.thumbFallback);
+  if(!title||!link||!thumb)return null;
+  const li=el('li','x-work pf-card pf-video pf-short');li.dataset.cat='shorts';
+  const fig=el('figure'),a=el('a','x-wlink');a.href=link;a.target='_blank';a.rel='noopener noreferrer';
+  const img=el('img');img.alt='';img.width=270;img.height=480;img.loading='lazy';img.decoding='async';img.src=thumb;
+  if(fb)img.addEventListener('error',()=>{img.src=fb;},{once:true});
+  const p=el('span','video-play');p.setAttribute('aria-hidden','true');
+  const name=el('span','x-wname',title);name.append(el('span','sr-only',' — 쇼츠·릴스 작업물, 유튜브에서 재생 (새 창)'));
+  a.append(img,p,name);const cap=el('figcaption');cap.append(el('span','x-wcat','쇼츠·릴스'));fig.append(a,cap);li.append(fig);return li;
+}
+async function loadShorts(){
+  if(!list||!window.fetch||!window.AbortController)return false;
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const res=await fetch(SHORTS_API,{signal:ctrl.signal,headers:{Accept:'application/json'}});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const json=await res.json();
+    const items=json&&json.status==='success'&&json.data&&Array.isArray(json.data.items)?json.data.items:[];
+    const cards=items.map(buildShort).filter(Boolean);
+    if(!cards.length)return false;
+    list.querySelectorAll('.pf-short').forEach(c=>c.remove());list.append(...cards);return true;
+  }catch(e){console.warn('[portfolio] 쇼츠·릴스 로드 실패:',e&&e.name==='AbortError'?'타임아웃':e);return false;}
+  finally{clearTimeout(timer);}
+}
+
 // 반환값: 카드 목록을 다시 읽어 렌더하는 refresh 함수(API 카드로 교체된 뒤 호출).
 function initGallery(){
 let cards=[...document.querySelectorAll('.pf-card')];
@@ -77,7 +106,8 @@ const masonry=()=>masonryApi.relayout();
 // 정적 카드로 먼저 탭·페이지를 띄워 두고(로딩 중 61개 전부 노출 방지),
 // API 카드로 교체되면 같은 상태(탭·해시)로 다시 렌더한다. 실패 시 정적 카드 유지.
 const refresh=initGallery();
-loadFromApi().then(replaced=>{if(replaced){refresh();masonry();}});
+// 쇼츠·릴스는 작업물 API 교체가 끝난 뒤 목록 끝에 붙인다(교체 때 지워지지 않게).
+loadFromApi().then(replaced=>loadShorts().then(added=>{if(replaced||added){refresh();masonry();}}));
 
 // 작업물 상세 페이지 연결: 정적 카드(HTML)의 망고트리 게시물 링크도 work.html 로 바꾼다(API 카드는 buildCard 에서 처리).
 (()=>{if(!list||!window.mtDetailUrl)return;const fix=()=>list.querySelectorAll('.pf-card:not(.pf-video) a.x-wlink[target]').forEach(a=>{const d=window.mtDetailUrl(a.href);if(!d)return;a.dataset.post=a.href;a.href=d;a.removeAttribute('target');a.removeAttribute('rel');const sr=a.querySelector('.sr-only');if(sr)sr.textContent=sr.textContent.replace(/,? ?망고트리 작업 페이지에서 보기 \(새 창\)/,', 상세 보기');});
