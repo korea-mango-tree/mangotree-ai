@@ -42,7 +42,10 @@ async function loadFromApi(){
     if(!res.ok)throw new Error('HTTP '+res.status);
     const json=await res.json();try{sessionStorage.setItem('mt_pf_api',JSON.stringify(json));}catch(e){}
     const items=json&&json.status==='success'&&json.data&&Array.isArray(json.data.items)?json.data.items:[];
-    const cards=items.map(buildCard).filter(Boolean);
+    // 릴스·쇼츠(cat=reels, 2026-12-24 부터 API에 포함)는 세로 쇼츠 카드(data-cat="shorts")로 만들어 목록 끝에 둔다.
+    // 이 카드가 있으면 loadShorts(/api/board-shorts, Vercel 전용)는 건너뛴다. 실제 사이트(Apache)에는 그 함수가 없다.
+    const reels=items.filter(it=>it.cat==='reels').map(it=>{const id=String(it.youtubeId||'');const c=buildShort(Object.assign({},it,{thumbFallback:/^[\w-]+$/.test(id)?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':''}));if(c)c.dataset.src='api';return c;}).filter(Boolean);
+    const cards=items.filter(it=>it.cat!=='reels').map(buildCard).filter(Boolean);
     if(!cards.length)throw new Error('빈 응답');
     // HTML의 영상 카드를 남겨, API 카드 4개마다 1개씩 섞어 넣는다(AI 영상 탭이 비지 않게).
     // API에도 AI 영상이 오면(2026-12 부터) 같은 유튜브 영상의 HTML 카드는 빼서 두 번 나오지 않게 한다.
@@ -50,7 +53,7 @@ async function loadFromApi(){
     const videos=[...list.querySelectorAll('.pf-video')].filter(v=>{const m=/[?&]v=([\w-]+)|youtu\.be\/([\w-]+)|shorts\/([\w-]+)/.exec((v.querySelector('a[href]')||{}).href||'');const id=m&&(m[1]||m[2]||m[3]);return !(id&&apiYt.has(id));}),mixed=[];
     cards.forEach((c,i)=>{mixed.push(c);if(i%4===3&&videos.length)mixed.push(videos.shift());});
     mixed.push(...videos);
-    list.replaceChildren(...mixed);
+    list.replaceChildren(...mixed,...reels);
     return true;
   }catch(e){
     console.warn('[portfolio] API 로드 실패, 정적 카드 사용:',e&&e.name==='AbortError'?'타임아웃':e);
@@ -74,6 +77,7 @@ function buildShort(it){
 }
 async function loadShorts(){
   if(!list||!window.fetch||!window.AbortController)return false;
+  if(list.querySelector('.pf-short[data-src="api"]'))return false; // 포트폴리오 API가 이미 릴스·쇼츠를 줬다
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
   try{
     const res=await fetch(SHORTS_API,{signal:ctrl.signal,headers:{Accept:'application/json'}});
