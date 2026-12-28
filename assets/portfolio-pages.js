@@ -14,7 +14,9 @@ function buildCard(it){
   // homepage_link(실제 고객사 홈페이지·쇼핑몰 주소)는 카드에 data-site-url 로 두고, 크게 보기 모달 안의 「사이트 방문」 버튼으로 연다.
   const cat=String(it.cat||''),catName=String(it.catName||''),title=String(it.title||''),site=siteUrl(it.homepage_link),link=safeUrl(it.link)||site,thumb=safeUrl(it.thumb),video=!!it.youtubeId;
   if(!cat||!title||!thumb)return null;
-  const li=el('li','x-work pf-card'+(video?' pf-video':''));li.dataset.cat=cat;if(site)li.dataset.siteUrl=site;
+  // 탭이 없는 새 영상 분류(2026-12-28: 숙박영상 lodging·제품영상 product·홍보영상 promo)는 「촬영·영상」 탭에 넣는다. 카드의 분류 이름은 API 값 그대로.
+  const tabCat=video&&!document.querySelector('.pf-tab[data-f="'+(/^[\w-]+$/.test(cat)?cat:'_')+'"]')?'shoot':cat;
+  const li=el('li','x-work pf-card'+(video?' pf-video':''));li.dataset.cat=tabCat;if(site)li.dataset.siteUrl=site;
   const fig=el('figure'),a=el(link?'a':'span','x-wlink');
   // 망고트리 게시물은 작업물 상세 페이지(work.html)로, 영상·외부 주소는 새 창으로
   const detail=window.mtDetailUrl?window.mtDetailUrl(link):'';
