@@ -376,3 +376,12 @@ li,dd,td,th,small,label,summary{text-wrap:pretty}
 .logo a.plus:hover{background:var(--charcoal,#161616);color:var(--yellow,#FFE500)}
 .logo a.plus:focus-visible,.logo-home:focus-visible{outline:3px solid #c9a500;outline-offset:3px;border-radius:6px}
 .logo a.plus{position:relative}.logo a.plus::after{content:"";position:absolute;inset:-12px -6px}
+/* 모바일 하단 견적문의 링크(site.js가 넣음). 오른쪽 1:1 채팅 버튼과 겹치지 않게 왼쪽에 둔다. */
+.quote-fab{display:none}
+@media(max-width:760px){
+  .quote-fab{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:96;display:inline-flex;align-items:center;height:48px;padding:0 20px;border-radius:999px;background:var(--yellow,#FEE500);color:#161616;font-size:15px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.16);transition:opacity .2s,visibility .2s}
+  body.fab-off .quote-fab{opacity:0;visibility:hidden;pointer-events:none}
+}
+/* 상단 메뉴에 「견적문의」가 더해져 961~1180px에서 메뉴·버튼 간격 확보 */
+@media(min-width:961px) and (max-width:1180px){.nav-links{gap:14px}.nav-links a{font-size:15px}.nav-act{gap:6px}.nav-ai{padding:0 12px}#header .nav-cta{padding:0 16px}}
+@media(min-width:961px) and (max-width:1060px){.nav-ai-ic{display:none}.nav-links{gap:12px}}

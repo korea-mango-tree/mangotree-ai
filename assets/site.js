@@ -42,9 +42,16 @@
   }
 
 
+  /* 모바일 하단 견적문의 링크: 견적문의 페이지 자신, 하단 고정 바가 있는 진단·녹음기 화면에는 넣지 않음 */
+  if(!document.body.classList.contains('quote-page')&&!document.querySelector('.dx-sticky, .rec-main')){
+    var qf=document.createElement('a');qf.className='quote-fab';qf.href='quote.html';qf.textContent='견적문의';
+    var fabRef=document.querySelector('.contact-fab');
+    if(fabRef)fabRef.parentNode.insertBefore(qf,fabRef);else document.body.appendChild(qf);
+  }
+
   /* 첫 화면(히어로)에 주요 행동 버튼이 보이는 동안 떠 있는 문의 버튼을 감춤 */
   var hero=document.querySelector('.hero, .h-hero, .dx-hero');
-  if(hero&&document.querySelector('.contact-fab')&&'IntersectionObserver' in window){
+  if(hero&&document.querySelector('.contact-fab, .quote-fab')&&'IntersectionObserver' in window){
     new IntersectionObserver(function(es){
       document.body.classList.toggle('fab-off',es[0].isIntersecting);
     },{rootMargin:'0px 0px -35% 0px'}).observe(hero);

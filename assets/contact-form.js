@@ -3,11 +3,41 @@
    - 접수하면 FormSubmit(https://formsubmit.co) AJAX 주소로 보내고, FormSubmit이 수신 주소로 메일을 보낸다.
      정적 사이트(Apache·Vercel 공통)라 서버 코드 없이 동작한다.
    - 처음 한 번은 FormSubmit이 수신 주소로 「활성화 확인」 메일을 보내며, 그 메일의 버튼을 눌러야 이후 접수가 전달된다.
-   - 스크립트가 없거나 실패하면 링크 원래 주소(공식 제작문의 게시판)로 이동한다. */
+   - 스크립트가 없거나 실패하면 링크 원래 주소(공식 제작문의 게시판)로 이동한다.
+   - 전송 함수(window.mtContactSend)는 견적문의 페이지(assets/quote.js)도 함께 쓴다. */
 (function () {
   var TO = 'mtree712@naver.com';
   var ENDPOINT = 'https://formsubmit.co/ajax/' + TO;
   var TEL = '1588-6386';
+
+  /* 공용 전송: 간편 상담 팝업과 견적문의(quote.html)가 같은 주소·같은 형식으로 보낸다.
+     fields: 업체명·연락처·이메일·메모 / subject: 메일 제목 앞머리 / honey: 스팸 방지 숨은 칸 값.
+     성공 응답(HTTP 2xx이면서 success가 false가 아님)일 때만 resolve, 그 밖에는 reject. */
+  window.mtContactSend = function (fields, subject, honey) {
+    if (honey) return Promise.resolve({ skipped: true });
+    var data = {
+      '업체명': fields['업체명'],
+      '연락처': fields['연락처'],
+      '이메일': fields['이메일'] || '(없음)',
+      '메모': fields['메모'] || '(없음)',
+      '보낸 페이지': location.href,
+      '_subject': subject + ' ' + fields['업체명'],
+      '_template': 'table',
+      '_captcha': 'false'
+    };
+    if (fields['이메일']) data._replyto = fields['이메일'];
+    return fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || String(res.j.success) === 'false') throw new Error(res.j.message || 'send failed');
+        return res.j;
+      });
+  };
+  window.mtContactInfo = { TO: TO, TEL: TEL, BOARD: 'https://mangotree.co.kr/bbs/board.php?bo_table=qna' };
+
   var links = document.querySelectorAll('[data-contact-open]');
   if (!links.length || typeof HTMLDialogElement !== 'function') return;
 
@@ -60,26 +90,15 @@
     if (!agree.checked) { setMsg('개인정보 수집·이용에 동의해 주세요.', 'err'); agree.focus(); return; }
     if (form.elements._honey.value) { setMsg('접수되었습니다.', 'ok'); return; }
 
-    var data = {
-      '업체명': name.value.trim(),
-      '연락처': tel.value.trim(),
-      '이메일': email.value.trim() || '(없음)',
-      '메모': form.elements['메모'].value.trim() || '(없음)',
-      '보낸 페이지': location.href,
-      '_subject': '[망고트리 AI+ 제작문의] ' + name.value.trim(),
-      '_template': 'table',
-      '_captcha': 'false'
-    };
-    if (email.value.trim()) data._replyto = email.value.trim();
     submit.disabled = true;
     setMsg('보내는 중입니다…');
-    fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        if (!res.ok || String(res.j.success) === 'false') throw new Error(res.j.message || 'send failed');
+    window.mtContactSend({
+      '업체명': name.value.trim(),
+      '연락처': tel.value.trim(),
+      '이메일': email.value.trim(),
+      '메모': form.elements['메모'].value.trim()
+    }, '[망고트리 AI+ 제작문의]', '')
+      .then(function () {
         form.reset();
         setMsg('접수되었습니다. 담당자가 확인 후 연락드리겠습니다.', 'ok');
       })

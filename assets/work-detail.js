@@ -5,6 +5,7 @@
    - 본문 이미지는 window.mtPostImages(실제 사이트에서는 망고트리 게시물 직접 읽기, 그 밖에서는 /api/post-images)로 불러온다.
      실패하면 썸네일(긴 썸네일 우선)을 보여 준다.
    - 아래에 같은 분야의 다른 작업물 4개를 상세 페이지 링크로 보여 준다.
+   - 「이런 작업 문의하기」는 분야(상세페이지·촬영·홈페이지·인쇄)를 견적문의 페이지에 넘겨 미리 선택해 둔다.
    - API 값은 textContent·속성으로만 넣는다(innerHTML 금지). */
 (function () {
   var API = 'https://mangotree.co.kr/api/portfolio.php?cat=all&limit=100';
@@ -69,6 +70,8 @@
       title.textContent = name;
       cat.textContent = catName || 'WORK';
       document.title = name + (catName ? ' · ' + catName : '') + ' | MANGOTREE AI+';
+      var sv = { detail: 'detail', shoot: 'shoot', home: 'home', print: 'print' }[c];
+      if (sv && $('wdQuote')) $('wdQuote').href = 'quote.html?service=' + sv;
       if (c) { catLink.textContent = catName; catLink.href = 'portfolio.html#' + c; $('wdMoreLink').href = 'portfolio.html#' + c; }
       thumb = safe(it.thumb);
       if (waitMeta) showFallback();

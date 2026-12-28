@@ -18,6 +18,7 @@ const data=[
 ['AI COMMERCE · 커머스','상품 추천 매출 쇼핑몰','products.html#commerce'],
 
 ['AI INSIGHT · 데이터 분석','통계 리포트 매출 분석','products.html#insight'],
+['견적문의','견적 문의 비용 의뢰 제작 상담 신청 촬영 상세페이지 홈페이지 쇼핑몰 인쇄 광고 마케팅','quote.html'],
 ['AI FLOW · 업무 자동화·에이전트','반복 업무 프로세스 상담 영업 에이전트 챗봇 문의 고객 응대','products.html#flow'],
 ['AI GROWTH · 마케팅','광고 성장 마케팅','products.html#growth'],
 ['AI 모듈','기능 검색 인공지능 모듈','modules.html'],
