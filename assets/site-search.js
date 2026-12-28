@@ -55,7 +55,7 @@ function render(){const words=input.value.trim().toLowerCase().split(/\s+/).filt
   list.replaceChildren();
   (words.length?found:data.filter((_,i)=>[0,9,10,15,16,17].includes(i))).forEach(d=>list.append(item(d[0],d[1],d[2])));
   // 게시물은 작업물 상세 페이지(work.html)로 연결한다(망고트리 글이 아니면 원본을 새 창으로)
-  foundPosts.forEach(p=>{const d=detailUrl(p.link);list.append(item(p.title,p.cat+' 작업물 · '+(d?'상세 보기':'망고트리 원본 게시물 (새 창)'),d||p.link,d?null:()=>{},'포트폴리오'));});
+  foundPosts.forEach(p=>{const d=detailUrl(p.link);list.append(item(p.title,p.cat+' 작업물 · '+(d?'상세 보기':/(^|\.)(youtube\.com|youtu\.be)$/.test((()=>{try{return new URL(p.link).hostname;}catch(e){return '';}})())?'유튜브에서 재생 (새 창)':'망고트리 원본 게시물 (새 창)'),d||p.link,d?null:()=>{},'포트폴리오'));});
   const n=found.length+foundPosts.length;
   status.textContent=!words.length?'자주 찾는 서비스':n?n+'개의 검색 결과'+(postsState==='loading'?' · 포트폴리오 게시물 불러오는 중…':''):(postsState==='loading'?'포트폴리오 게시물을 불러오는 중입니다…':'검색 결과가 없습니다. 다른 키워드로 검색하거나 AI 기획을 이용해 주세요.');}
 function open(e){opener=e.currentTarget;loadPosts();render();dialog.showModal();input.focus();}

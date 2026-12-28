@@ -42,13 +42,18 @@ async function loadFromApi(){
     if(!res.ok)throw new Error('HTTP '+res.status);
     const json=await res.json();try{sessionStorage.setItem('mt_pf_api',JSON.stringify(json));}catch(e){}
     const items=json&&json.status==='success'&&json.data&&Array.isArray(json.data.items)?json.data.items:[];
-    const cards=items.map(buildCard).filter(Boolean);
+    // 릴스·쇼츠(cat=reels, 2026-12-24 부터 API에 포함)는 세로 쇼츠 카드(data-cat="shorts")로 만들어 목록 끝에 둔다.
+    // 이 카드가 있으면 loadShorts(/api/board-shorts, Vercel 전용)는 건너뛴다. 실제 사이트(Apache)에는 그 함수가 없다.
+    const reels=items.filter(it=>it.cat==='reels').map(it=>{const id=String(it.youtubeId||'');const c=buildShort(Object.assign({},it,{thumbFallback:/^[\w-]+$/.test(id)?'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg':''}));if(c)c.dataset.src='api';return c;}).filter(Boolean);
+    const cards=items.filter(it=>it.cat!=='reels').map(buildCard).filter(Boolean);
     if(!cards.length)throw new Error('빈 응답');
-    // API에는 AI 영상(유튜브)이 없으므로 HTML의 영상 카드를 남겨, API 카드 4개마다 1개씩 섞어 넣는다(AI 영상 탭이 비지 않게).
-    const videos=[...list.querySelectorAll('.pf-video')],mixed=[];
+    // HTML의 영상 카드를 남겨, API 카드 4개마다 1개씩 섞어 넣는다(AI 영상 탭이 비지 않게).
+    // API에도 AI 영상이 오면(2026-12 부터) 같은 유튜브 영상의 HTML 카드는 빼서 두 번 나오지 않게 한다.
+    const apiYt=new Set(items.map(it=>String(it.youtubeId||'')).filter(Boolean));
+    const videos=[...list.querySelectorAll('.pf-video')].filter(v=>{const m=/[?&]v=([\w-]+)|youtu\.be\/([\w-]+)|shorts\/([\w-]+)/.exec((v.querySelector('a[href]')||{}).href||'');const id=m&&(m[1]||m[2]||m[3]);return !(id&&apiYt.has(id));}),mixed=[];
     cards.forEach((c,i)=>{mixed.push(c);if(i%4===3&&videos.length)mixed.push(videos.shift());});
     mixed.push(...videos);
-    list.replaceChildren(...mixed);
+    list.replaceChildren(...mixed,...reels);
     return true;
   }catch(e){
     console.warn('[portfolio] API 로드 실패, 정적 카드 사용:',e&&e.name==='AbortError'?'타임아웃':e);
@@ -72,6 +77,7 @@ function buildShort(it){
 }
 async function loadShorts(){
   if(!list||!window.fetch||!window.AbortController)return false;
+  if(list.querySelector('.pf-short[data-src="api"]'))return false; // 포트폴리오 API가 이미 릴스·쇼츠를 줬다
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
   try{
     const res=await fetch(SHORTS_API,{signal:ctrl.signal,headers:{Accept:'application/json'}});
@@ -91,7 +97,7 @@ let cards=[...document.querySelectorAll('.pf-card')];
 const tabs=[...document.querySelectorAll('.pf-tab')],nav=document.querySelector('[data-pf-pages]');if(!tabs.length||!nav)return ()=>{};
 const count=document.querySelector('[data-pf-count]'),empty=document.querySelector('[data-pf-empty]'),works=document.getElementById('works');let category=tabs.some(t=>t.dataset.f===location.hash.slice(1))?location.hash.slice(1):'all',page=1;const size=12;
 function render(focus){const filtered=cards.filter(c=>category==='all'||c.dataset.cat===category),pages=Math.max(1,Math.ceil(filtered.length/size));page=Math.max(1,Math.min(page,pages));cards.forEach(c=>c.hidden=true);filtered.slice((page-1)*size,page*size).forEach(c=>c.hidden=false);tabs.forEach(t=>{const on=t.dataset.f===category;t.classList.toggle('on',on);t.setAttribute('aria-pressed',String(on));});count.textContent=filtered.length+'개 작업 · '+page+' / '+pages+' 페이지';empty.hidden=filtered.length>0;nav.replaceChildren();
-function add(label,n,disabled,current){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.dataset.page=n;b.setAttribute('aria-label',/^\d+$/.test(label)?label+'페이지':label+' 페이지');if(current)b.setAttribute('aria-current','page');nav.append(b);}
+function add(label,n,disabled,current){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;b.dataset.page=n;b.setAttribute('aria-label',label+' 페이지');if(current)b.setAttribute('aria-current','page');nav.append(b);}
 add('이전',page-1,page===1,false);/* 페이지가 많으면 1·마지막과 현재 앞뒤 2쪽만 보이고 사이는 … 로 줄인다 */const show=new Set([1,pages]);for(let i=page-2;i<=page+2;i++)if(i>=1&&i<=pages)show.add(i);let prev=0;[...show].sort((x,y)=>x-y).forEach(i=>{if(i-prev>1){const g=document.createElement('span');g.className='pf-gap';g.textContent='…';g.setAttribute('aria-hidden','true');nav.append(g);}add(String(i),i,false,i===page);prev=i;});add('다음',page+1,page===pages,false);
 if(focus){works.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});const heading=document.getElementById('xGal');heading.tabIndex=-1;heading.focus({preventScroll:true});}}
 tabs.forEach(t=>t.addEventListener('click',()=>{category=t.dataset.f;page=1;history.replaceState(null,'',category==='all'?location.pathname:('#'+category));render(false);}));nav.addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){page=Number(b.dataset.page);render(true);}});document.querySelectorAll('[data-f-reset]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();category='all';page=1;render(true);}));render(false);if(category!=='all')works.scrollIntoView();

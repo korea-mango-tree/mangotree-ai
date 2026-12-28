@@ -66,6 +66,8 @@
       items.sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
       // 분야별로 나눈 뒤 최신순을 유지하며 분야를 번갈아 꺼낸다(상세·홈·촬영·인쇄가 섞여 키 큰 카드가 한쪽에 몰리지 않게).
       var byCat = {}, order = [], all = [], i;
+      // AI 영상(유튜브)은 이 목록에서 뺀다(상세 페이지가 없고 카드 모양이 달라 포트폴리오 「AI 영상」 탭에서만 보여 준다).
+      items = items.filter(function (it) { return it.cat !== 'video' && !it.youtubeId; });
       items.slice(0, MAX * 2).forEach(function (it) { var c = String(it.cat || ''); if (!byCat[c]) { byCat[c] = []; order.push(c); } byCat[c].push(it); });
       for (var round = 0; all.length < items.length; round++) {
         var took = false;
