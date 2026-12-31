@@ -201,3 +201,35 @@ html #main{
  #main :is(#grantList,#grantDetail) .grant-facts strong{font-size:16px}
  #main :is(#grantList,#grantDetail) .fact-links a:is(.detail-link,.go-apply){padding:0 8px;font-size:14px}
 }
+
+/* 맞춤 추천과 전체 검색을 한 화면씩 표시 */
+#main #grantList:not(.browse) #matcher~*,#main #grantList.browse #matcher,
+#main #grantList #results,#main #grantList #results+p{display:none!important}
+#main #grantList{max-width:900px;margin:auto}
+#main #grantList>h1{font-size:clamp(28px,4vw,40px);margin:0 0 20px}
+#main #grantTabs{display:flex;gap:4px;border-bottom:1px solid #ddd;margin-bottom:24px}
+#main #grantList #grantTabs a{border:0;border-radius:0;color:#666;padding:12px 18px;background:transparent;font-size:16px;font-weight:650;margin:0}
+#main #grantList #grantTabs a[aria-current=page]{color:#161616;box-shadow:inset 0 -4px #fee500}
+#main #grantList #matcher{background:#f7f7f5;margin:0;padding:clamp(16px,3vw,28px);border:none;border-radius:18px;scroll-margin-top:230px!important}
+#main #grantList #matcher.saved-view{padding:0;background:white}
+#main #grantList #matcher>h2{margin:0 0 8px;font-size:22px}
+#main #grantList #memberInfo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+#main #grantList #memberInfo a{background:transparent;color:#333;margin:0;border:0;text-decoration:underline;font-size:14px;padding:6px 0;min-height:32px}
+#main #grantList #memberInfo button{margin-left:auto;background:#f7f7f5;border:0}
+#main #grantList #matcher #lookup{display:flex;flex-wrap:nowrap;gap:8px;margin-top:12px}
+#main #grantList #matcher #lookup button{flex:0 0 auto;padding:0 14px;background:#fee500;color:#191919;border:0}
+#main #grantList #matcher>small{margin-top:10px;font-size:12px}
+#main #grantList #matcher.saved-view #profile{margin:14px 0 0;padding:14px 0 0}
+#main #grantList #matchFilters{margin:0;padding:0;background:none;border:none}
+#main #grantList #matchFilters:not([open]){float:right}
+#main #grantList #matchFilters summary{font-size:14px;padding:6px 0;color:#555}
+#main #grantList #automatic{margin:0}
+#main #grantList #automatic>p{clear:both;margin:6px 0 16px;font-size:13px;color:#666}
+#main #grantList #automatic>article{padding:18px 0;margin:0;border:0;border-top:1px solid #ddd;border-radius:0;box-shadow:none}
+#main #grantList #automatic>article>details{margin:6px 0 0;padding:0;border:none;background:none;font-size:14px}
+#main #grantList #automatic>article>details summary{padding:8px 0;color:#555}
+@media(max-width:680px){
+ #main #grantList #automatic .grant-facts{grid-template-columns:minmax(0,1fr) minmax(112px,.8fr)}
+ #main #grantList #automatic .grant-facts strong{font-size:15px}
+ #main #grantList #matchFilters:not([open]){float:none}
+}
