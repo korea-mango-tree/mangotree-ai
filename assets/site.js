@@ -119,6 +119,8 @@
   #header .mt-account{display:flex;justify-content:flex-end;align-items:center;height:30px}
   #header .mt-account a{display:inline-flex;align-items:center;height:30px;font-size:12px;font-weight:600;color:#494949;white-space:nowrap}
   #header .mt-account a+a:before{content:"";height:10px;width:1px;background:#ccc;margin:0 10px}
+  #header .mt-account .mt-company{gap:5px;min-width:0}
+  #header .mt-company span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(58vw,260px)}
   #header .mt-account a:hover{text-decoration:underline}
   html:has(#header .mt-account-strip){scroll-padding-top:100px}
   #header{background:#fff}
@@ -150,14 +152,25 @@
   var space=document.createElement('div');
   space.className='mt-header-space';
   header.after(space);
-  function render(member){
-    links.innerHTML=member?'<a href="grants.html#matcher">내 지원사업</a><a href="/bbs/logout.php?url=%2Fai%2F">로그아웃</a>':'<a href="member.html?mode=login">로그인</a><a href="member.html?mode=join">회원가입</a>';
+  function render(member,name){
+    links.innerHTML=member?'<a class="mt-company" href="grants.html?profile=1#matcher"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="9"/><circle cx="10" cy="7" r="3"/><path d="M4 16a6 6 0 0 1 12 0"/></svg><span></span></a><a href="/bbs/logout.php?url=%2Fai%2F">로그아웃</a>':'<a href="member.html?mode=login">로그인</a><a href="member.html?mode=join">회원가입</a>';
+    if(member){
+      var label=name||'내 기업 등록';
+      links.querySelector('span').textContent=label;
+      links.firstElementChild.title=label+' · 내 기업정보와 맞춤 지원사업';
+    }
   }
+  var revision=0;
   function refresh(){
-    fetch('/ai/grant-profile.php?summary=1',{cache:'no-store',credentials:'same-origin'})
-      .then(function(r){return r.json();}).then(function(d){render(!!d.signedIn);}).catch(function(){render(false);});
+    var current=++revision;
+    fetch('/ai/grant-profile.php',{cache:'no-store',credentials:'same-origin'})
+      .then(function(r){if(!r.ok)throw Error();return r.json();})
+      .then(function(d){if(current===revision)render(!!d.signedIn,d.profile&&d.profile.name);})
+      .catch(function(){if(current===revision)render(false);});
   }
   render(false);
   refresh();
+  window.addEventListener('mtree-profile-updated',refresh);
   window.addEventListener('pageshow',function(e){if(e.persisted)refresh();});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});
 })();
