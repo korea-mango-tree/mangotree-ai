@@ -26,7 +26,7 @@ module.exports=async(req,res)=>{
       c._bizno===q.replace(/\D/g,''):company.normalizeName(c.name)===company.normalizeName(q));
     const rows=company.merge([exact]).slice(0,10).map(c=>{
       const {name,address,category,business_number_masked,status,source}=company.publicCompany(c);
-      return {name,address,category,masked:business_number_masked,status,source};
+      return {name,address,category,masked:business_number_masked,status,source:'기업정보 조회'};
     });
     res.status(200).json({rows});
   }catch{res.status(502).end()}
