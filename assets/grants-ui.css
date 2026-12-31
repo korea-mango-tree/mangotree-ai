@@ -178,3 +178,26 @@ html #main{
 @media (prefers-reduced-motion:reduce){
   #main #grantList *,#main #grantDetail *{transition:none!important}
 }
+
+/* 검색과 상세의 공통 요약 */
+#main :is(#grantList,#grantDetail) .grant-facts{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.5fr) auto;
+ gap:18px;align-items:center;padding:18px 20px;background:#f7f7f5;color:#191919;border-radius:14px;margin:16px 0 0;
+}
+#main #grantDetail .grant-facts{background:#191919;color:white;margin:0 0 24px;padding:24px}
+#main .grant-facts span,#main .grant-facts small{display:block;font-size:13px;font-weight:550;line-height:1.5;color:inherit;opacity:.8}
+#main :is(#grantList,#grantDetail) .grant-facts strong{display:block;margin:4px 0 0;font-size:18px;line-height:1.4;letter-spacing:-.025em;color:inherit;overflow-wrap:anywhere}
+#main #grantDetail .grant-facts>div:first-child strong{color:#fee500}
+#main .grant-facts em{font-style:normal;background:#fee500;color:#191919;border-radius:6px;padding:2px 6px;margin-left:6px;font-weight:750}
+#main .fact-links{display:flex;gap:8px;flex-wrap:wrap}
+#main :is(#grantList,#grantDetail) .fact-links a:is(.detail-link,.go-apply){
+ display:flex;justify-content:center;align-items:center;flex:1 0 auto;background:white;color:#191919;border:1px solid #ddd;border-radius:10px;padding:0 16px;min-height:46px;margin:0;font-size:15px;font-weight:700;text-decoration:none
+}
+#main :is(#grantList,#grantDetail) .fact-links a.go-apply{background:#fee500;border-color:#fee500}
+#main :is(#grantList,#grantDetail) .fact-links a:hover{box-shadow:inset 0 0 0 2px #191919}
+@media(max-width:900px){
+ #main :is(#grantList,#grantDetail) .grant-facts{grid-template-columns:minmax(0,1fr) minmax(117px,.75fr);padding:14px;gap:14px 10px;align-items:start}
+ #main .fact-links{grid-column:1/-1}
+ #main :is(#grantList,#grantDetail) .grant-facts strong{font-size:16px}
+ #main :is(#grantList,#grantDetail) .fact-links a:is(.detail-link,.go-apply){padding:0 8px;font-size:14px}
+}
