@@ -4,18 +4,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>회원 서비스 | 망고트리 AI+</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f8f6;color:#173b35;font:16px/1.55 Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all}
-header{background:#fff;border-bottom:1px solid #d9e6df}header>div,footer{max-width:1140px;margin:auto;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:22px 5%}
+*{box-sizing:border-box}body{margin:0;background:#f7f7f5;color:#161616;font:16px/1.55 Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all}
+header{background:#fff;border-bottom:1px solid #e2e2e2}header>div,footer{max-width:1140px;margin:auto;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:22px 5%}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}img{width:clamp(135px,30vw,205px);vertical-align:middle}
-main{margin:40px auto 60px;width:min(94%,870px);background:white;border:1px solid #dce9e2;border-radius:22px;padding:clamp(12px,3vw,32px);box-shadow:0 14px 42px #154d3910}
+main{margin:40px auto 60px;width:min(94%,870px);background:white;border:1px solid #e2e2e2;border-radius:22px;padding:clamp(12px,3vw,32px);box-shadow:0 14px 42px #16161610}
 main.login{max-width:550px}h1{font-size:clamp(26px,4vw,34px);letter-spacing:-.05em;text-align:center;margin:14px 0 20px}
-nav{display:flex;gap:5px;padding:5px;border-radius:14px;background:#edf3ef;max-width:445px;margin:0 auto 20px}nav a{flex:1;padding:10px 0;text-align:center;border-radius:10px;font-weight:700}
-nav a[aria-current]{background:#123e36;color:white}iframe{border:0;width:100%;display:block;min-height:300px}footer{flex-wrap:wrap;font-size:14px}#loading{text-align:center;color:#37685c;padding:14px}
+nav{display:flex;gap:5px;padding:5px;border-radius:14px;background:#f5f0e6;max-width:445px;margin:0 auto 20px}nav a{flex:1;padding:10px 0;text-align:center;border-radius:10px;font-weight:700}
+nav a[aria-current]{background:#161616;color:white}iframe{border:0;width:100%;display:block;min-height:300px}footer{flex-wrap:wrap;font-size:14px}#loading{text-align:center;color:#3a3a3a;padding:14px}
 iframe.waiting{opacity:0;height:320px;pointer-events:none}
 @media(max-width:600px){main{margin:18px auto}header>div{font-size:14px}}
 #kakaoJoin{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:445px;margin:18px auto;padding:17px 10px;background:#fee500;color:#191919;border:0;border-radius:14px;font-size:17px;font-weight:750;cursor:pointer}
-#kakaoJoin:disabled{opacity:.6}#kakaoJoin:focus-visible{outline:3px solid #07665a;outline-offset:4px}
-#joinHelp{max-width:420px;margin:18px auto;text-align:center;color:#45625b;font-size:15px}
+#kakaoJoin:disabled{opacity:.6}#kakaoJoin:focus-visible{outline:3px solid #161616;outline-offset:4px}
+#joinHelp{max-width:420px;margin:18px auto;text-align:center;color:#5a554c;font-size:15px}
 </style></head>
 <body><header><div><a href="./"><img src="assets/logo.svg" alt="망고트리 AI+"></a><a href="grants.html">정부지원사업 →</a></div></header>
 <main><h1>회원 서비스</h1><nav aria-label="회원 메뉴"><a href="member.html?mode=login">로그인</a><a href="member.html?mode=join">회원가입</a></nav>
@@ -79,7 +79,7 @@ iframe.waiting{opacity:0;height:320px;pointer-events:none}
    if(!root){frame.classList.remove('waiting');loading.hidden=true;frame.style.height='800px';return}
    doc.body.classList.add('mt-member-ui');
    if(!form.id)form.id=form.name;
-   const link=doc.createElement('link');link.rel='stylesheet';link.href='/ai/assets/member-ui.css?v=39';doc.head.append(link);
+   const link=doc.createElement('link');link.rel='stylesheet';link.href='/ai/assets/member-ui.css?v=43';doc.head.append(link);
    const style=doc.createElement('style');
    style.textContent='html,body.mt-member-ui{height:auto!important;min-height:0!important;margin:0!important;padding:0!important;background:white!important;overflow-x:hidden!important} body.mt-member-ui .mt-auth-root{position:static!important;display:block!important;float:none!important;transform:none!important;width:100%!important;height:auto!important;min-height:0!important;max-width:none!important;margin:0!important;padding:4px!important;box-shadow:none!important;background:#fff!important;border:0!important;box-sizing:border-box!important} .mt-auth-root>.login-form>h1,.mt-auth-root.login-form>h1{display:none!important}';
    doc.head.append(style);

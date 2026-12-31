@@ -3,17 +3,17 @@
    - grants.html 안의 기존 <style>이 #main a, #main a:first-of-type 같은 ID 선택자를 써서,
      링크 순서와 상관없이 이 파일이 이기도록 ID 두 개(#main #grantList …) 수준으로 쓴다.
    - [hidden]은 항상 숨김을 유지한다.
-   - 색: 망고트리 녹색(#07665a 계열)과 망고색(#ffcf48), 글자 대비는 흰 바탕 기준 4.5:1 이상. */
+   - 색: 망고트리 차콜(#161616 계열)과 망고색(#fee500), 글자 대비는 흰 바탕 기준 4.5:1 이상. */
 
 #main [hidden],#main #grantList [hidden],#main #grantDetail [hidden]{display:none!important}
 
 html #main{
-  --g-ink:#132b30;--g-ink-2:#3d5357;--g-muted:#506669;
-  --g-green:#07665a;--g-green-d:#0b4d45;--g-green-dd:#153b36;
-  --g-mint:#f0f6f4;--g-mint-2:#e3efeb;--g-line:#cfdcd8;--g-line-2:#b5c9c3;
-  --g-mango:#ffcf48;--g-mango-d:#f5bd1f;--g-mango-soft:#fff6d9;
+  --g-ink:#161616;--g-ink-2:#3a3a3a;--g-muted:#5a554c;
+  --g-charcoal:#161616;--g-charcoal-d:#000000;--g-charcoal-dd:#161616;
+  --g-ivory:#f5f0e6;--g-ivory-2:#ece5d6;--g-line:#e2e2e2;--g-line-2:#99958d;
+  --g-mango:#fee500;--g-mango-d:#f5d400;--g-mango-soft:#ece5d6;
   --g-warn:#8a4b00;--g-warn-bg:#fff4e0;--g-bad:#a3261c;--g-bad-bg:#fdecea;
-  --g-radius:16px;--g-focus:0 0 0 3px #fff,0 0 0 6px #0b4d45;
+  --g-radius:16px;--g-focus:0 0 0 3px #fff,0 0 0 6px #161616;
   max-width:1120px;padding:128px clamp(16px,5vw,48px) 96px;color:var(--g-ink);
   font-family:Pretendard,"Pretendard Variable",-apple-system,"Malgun Gothic",sans-serif;
   font-size:16px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere
@@ -26,27 +26,27 @@ html #main{
 #main #grantDetail button{min-height:48px;box-sizing:border-box;font:inherit;font-size:16px}
 #main #grantList button,#main #grantDetail button{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 18px;margin:0;
-  border:1.5px solid var(--g-line-2);border-radius:12px;background:#fff;color:var(--g-green-dd);
+  border:1.5px solid var(--g-line-2);border-radius:12px;background:#fff;color:var(--g-charcoal-dd);
   font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s
 }
-#main #grantList button:hover,#main #grantDetail button:hover{border-color:var(--g-green);background:var(--g-mint)}
+#main #grantList button:hover,#main #grantDetail button:hover{border-color:var(--g-charcoal);background:var(--g-ivory)}
 #main #grantList button:disabled{opacity:.55;cursor:not-allowed}
 #main #grantList select{
   padding:0 40px 0 14px;border:1.5px solid var(--g-line-2);border-radius:12px;background:#fff;color:var(--g-ink);
   appearance:none;-webkit-appearance:none;cursor:pointer;max-width:100%;
-  background-image:linear-gradient(45deg,transparent 50%,var(--g-green) 50%),linear-gradient(135deg,var(--g-green) 50%,transparent 50%);
+  background-image:linear-gradient(45deg,transparent 50%,var(--g-charcoal) 50%),linear-gradient(135deg,var(--g-charcoal) 50%,transparent 50%);
   background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat
 }
 #main #grantList input:not([type=checkbox]):not([type=radio]){
   width:100%;margin:0;padding:12px 16px;border:1.5px solid var(--g-line-2);border-radius:12px;background:#fff;color:var(--g-ink)
 }
-#main #grantList input::placeholder{color:#6b7f82}
-#main #grantList :is(input,select):hover{border-color:var(--g-green)}
+#main #grantList input::placeholder{color:#6b6458}
+#main #grantList :is(input,select):hover{border-color:var(--g-charcoal)}
 #main #grantList .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 0}
 
 /* ───────── 머리말 ───────── */
 #main #grantList>b:first-child,#main #grantDetail .detail-kicker{
-  display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:.02em;color:var(--g-green)
+  display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:.02em;color:var(--g-charcoal)
 }
 #main #grantList>b:first-child::before,#main #grantDetail .detail-kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g-mango)}
 #main #grantList>h1{margin:8px 0 28px;font-size:clamp(32px,5vw,56px);line-height:1.15;letter-spacing:-.05em}
@@ -54,16 +54,16 @@ html #main{
 /* ───────── 기업 매칭 카드 ───────── */
 #main #grantList #matcher{
   margin:0 0 56px;padding:clamp(20px,4vw,40px);border:1px solid var(--g-line);border-radius:24px;
-  background:linear-gradient(180deg,var(--g-mint) 0,#fff 100%);scroll-margin-top:96px
+  background:linear-gradient(180deg,var(--g-ivory) 0,#fff 100%);scroll-margin-top:96px
 }
-#main #grantList #matcher>b{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--g-mango);color:#1d2a1f;font-size:13px;font-weight:800}
+#main #grantList #matcher>b{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--g-mango);color:#161616;font-size:13px;font-weight:800}
 #main #grantList #matcher>h2{margin:12px 0 4px;font-size:clamp(22px,3vw,30px);line-height:1.3;letter-spacing:-.03em}
 #main #grantList #lookup{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 10px}
 #main #grantList #lookup input{flex:1 1 260px;min-height:56px;font-size:17px}
-#main #grantList #lookup button{min-height:56px;padding:0 28px;background:var(--g-green-dd);border-color:var(--g-green-dd);color:#fff}
-#main #grantList #lookup button:hover{background:var(--g-green-d);border-color:var(--g-green-d)}
+#main #grantList #lookup button{min-height:56px;padding:0 28px;background:var(--g-charcoal-dd);border-color:var(--g-charcoal-dd);color:#fff}
+#main #grantList #lookup button:hover{background:var(--g-charcoal-d);border-color:var(--g-charcoal-d)}
 #main #grantList #matcher>small{display:block;color:var(--g-muted);font-size:14px;line-height:1.6}
-#main #grantList #notice{margin:14px 0 0;font-weight:650;color:var(--g-green-dd)}
+#main #grantList #notice{margin:14px 0 0;font-weight:650;color:var(--g-charcoal-dd)}
 #main #grantList #notice:empty{margin:0}
 #main #grantList #choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 #main #grantList #choices:empty{display:none}
@@ -76,18 +76,18 @@ html #main{
 #main #grantList .biz-grid :is(input,select){margin:0;font-weight:500}
 #main #grantList #facts{display:grid;gap:6px}
 #main #grantList #facts label,#main #grantList #checks label{display:flex;gap:12px;align-items:flex-start;margin:0;padding:10px 0;line-height:1.6;cursor:pointer}
-#main #grantList input[type=checkbox]{flex:none;width:22px;height:22px;margin:2px 0 0;padding:0;accent-color:var(--g-green)}
+#main #grantList input[type=checkbox]{flex:none;width:22px;height:22px;margin:2px 0 0;padding:0;accent-color:var(--g-charcoal)}
 #main #grantList #facts small{color:var(--g-muted);font-size:14px}
 
 /* 자동 대조 결과 */
 #main #grantList #automatic{margin-top:20px}
 #main #grantList #automatic>h2{margin:8px 0 4px;font-size:22px}
-#main #grantList #automatic>b{display:block;color:var(--g-green);font-size:15px}
+#main #grantList #automatic>b{display:block;color:var(--g-charcoal);font-size:15px}
 #main #grantList #automatic>p{margin:6px 0 0;color:var(--g-muted);font-size:14px}
 #main #grantList #manualChecks{margin-top:24px;border:1px solid var(--g-line);border-radius:var(--g-radius);background:#fff}
 #main #grantList #manualChecks>summary{display:flex;align-items:center;min-height:52px;padding:0 20px;font-weight:700;cursor:pointer;list-style:none}
 #main #grantList #manualChecks>summary::-webkit-details-marker{display:none}
-#main #grantList #manualChecks>summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--g-green)}
+#main #grantList #manualChecks>summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--g-charcoal)}
 #main #grantList #manualChecks[open]>summary::after{content:"−"}
 #main #grantList #manualChecks>:not(summary){padding:0 20px 16px}
 #main #grantList #checks fieldset{min-width:0;margin:14px 0;padding:4px 16px 8px;border:1px solid var(--g-line);border-radius:12px}
@@ -96,66 +96,66 @@ html #main{
 /* ───────── 전체 검색 ───────── */
 #main #grantList #results{margin:0;font-size:clamp(24px,3vw,32px);letter-spacing:-.03em;scroll-margin-top:96px}
 #main #grantList #results+p{margin:6px 0 0;color:var(--g-muted)}
-#main #grantList #status{font-size:14px;color:var(--g-green-d);font-weight:600}
+#main #grantList #status{font-size:14px;color:var(--g-charcoal-d);font-weight:600}
 #main #grantList #q{margin:16px 0 0;min-height:56px;font-size:17px;padding-left:48px;
   background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2307665a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 16px 50%/20px no-repeat}
 #main #grantList #count{margin:20px 0 8px;font-weight:700;color:var(--g-ink-2)}
-#main #grantList #more,#main #grantList #automatic>button{display:flex;margin:24px auto 8px;min-width:200px;border-color:var(--g-green);color:var(--g-green-dd)}
+#main #grantList #more,#main #grantList #automatic>button{display:flex;margin:24px auto 8px;min-width:200px;border-color:var(--g-charcoal);color:var(--g-charcoal-dd)}
 
 /* ───────── 공고 카드 (#live, #automatic, #matches, #backup) ───────── */
 #main #grantList :is(#live,#automatic,#matches,#backup)>article{
   position:relative;display:block;margin:12px 0 0;padding:20px 22px;border:1px solid var(--g-line);border-radius:var(--g-radius);
   background:#fff;transition:border-color .15s,box-shadow .15s
 }
-#main #grantList :is(#live,#automatic,#matches,#backup)>article:hover{border-color:var(--g-line-2);box-shadow:0 6px 20px rgba(19,43,48,.07)}
-#main #grantList :is(#live,#automatic,#matches,#backup)>article:focus-within{border-color:var(--g-green)}
-#main #grantList article>b{color:var(--g-green);font-size:13px;font-weight:800;letter-spacing:.01em}
+#main #grantList :is(#live,#automatic,#matches,#backup)>article:hover{border-color:var(--g-line-2);box-shadow:0 6px 20px rgba(22,22,22,.07)}
+#main #grantList :is(#live,#automatic,#matches,#backup)>article:focus-within{border-color:var(--g-charcoal)}
+#main #grantList article>b{color:var(--g-charcoal);font-size:13px;font-weight:800;letter-spacing:.01em}
 #main #grantList article>b{display:block}
 #main #grantList article>h2{margin:6px 0 4px;font-size:clamp(18px,2.2vw,21px);line-height:1.4;letter-spacing:-.02em}
 #main #grantList article a.grant-title,#main #grantList article a.grant-title:first-of-type{
   display:inline;margin:0;padding:0;border-radius:4px;background:none;color:var(--g-ink);font-weight:800;text-decoration:none
 }
-#main #grantList article a.grant-title:hover{color:var(--g-green);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+#main #grantList article a.grant-title:hover{color:var(--g-charcoal);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 #main #grantList article>small{display:block;font-size:14px;color:var(--g-muted)}
 #main #grantList article>strong{display:block;margin:8px 0 2px;font-size:17px;color:var(--g-ink)}
 #main #grantList article>p{margin:6px 0 0;font-size:15px;line-height:1.65;color:var(--g-ink-2)}
 #main #grantList article>details{margin-top:6px}
-#main #grantList article>details>summary{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:var(--g-green-d);cursor:pointer}
-#main #grantList article>details>p{margin:4px 0 0;padding:12px 14px;border-radius:10px;background:var(--g-mint);font-size:15px}
-/* 카드 안 링크: 상세 보기는 녹색, 원문·신청은 망고색, 손가락 터치 44px 이상 */
+#main #grantList article>details>summary{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:700;color:var(--g-charcoal-d);cursor:pointer}
+#main #grantList article>details>p{margin:4px 0 0;padding:12px 14px;border-radius:10px;background:var(--g-ivory);font-size:15px}
+/* 카드 안 링크: 상세 보기는 차콜, 원문·신청은 망고색, 손가락 터치 44px 이상 */
 #main #grantList article>a,#main #grantList article>a:first-of-type{
   display:inline-flex;align-items:center;min-height:44px;margin:12px 8px 0 0;padding:0 16px;border-radius:12px;
-  background:var(--g-mango);color:#1d2a1f;font-size:15px;font-weight:700;text-decoration:none
+  background:var(--g-mango);color:#161616;font-size:15px;font-weight:700;text-decoration:none
 }
 #main #grantList article>a:hover{background:var(--g-mango-d)}
-#main #grantList article>a.detail-link,#main #grantList article>a.detail-link:first-of-type{background:var(--g-green-dd);color:#fff}
-#main #grantList article>a.detail-link:hover{background:var(--g-green-d)}
+#main #grantList article>a.detail-link,#main #grantList article>a.detail-link:first-of-type{background:var(--g-charcoal-dd);color:#fff}
+#main #grantList article>a.detail-link:hover{background:var(--g-charcoal-d)}
 #main #grantList #backup>h2{margin:32px 0 4px;font-size:18px;color:var(--g-ink-2)}
 #main #grantList>a:last-child,#main #grantList>a[href*="bizinfo"]{
   display:inline-flex;align-items:center;min-height:48px;margin:32px 0 0;padding:0 20px;border-radius:12px;
-  background:var(--g-green-dd);color:#fff;font-weight:700;text-decoration:none
+  background:var(--g-charcoal-dd);color:#fff;font-weight:700;text-decoration:none
 }
 
 /* ───────── 상세 화면 ───────── */
 #main #grantDetail{max-width:880px}
 #main #grantDetail .back-list{display:flex;width:fit-content;min-height:44px;margin:0 0 24px;padding:0 16px 0 12px;border-radius:999px;font-size:15px}
-#main #grantDetail .back-list::before{content:"←";font-weight:800;color:var(--g-green)}
+#main #grantDetail .back-list::before{content:"←";font-weight:800;color:var(--g-charcoal)}
 #main #grantDetail h1{margin:8px 0 16px;font-size:clamp(26px,4vw,42px);line-height:1.25;letter-spacing:-.04em;outline:none}
 #main #grantDetail .detail-meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px;padding:0;list-style:none;color:var(--g-ink-2);font-size:14px}
-#main #grantDetail .detail-meta>*{display:inline-flex;align-items:center;min-height:32px;margin:0;padding:2px 12px;border-radius:999px;background:var(--g-mint);border:1px solid var(--g-line)}
+#main #grantDetail .detail-meta>*{display:inline-flex;align-items:center;min-height:32px;margin:0;padding:2px 12px;border-radius:999px;background:var(--g-ivory);border:1px solid var(--g-line)}
 #main #grantDetail .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #main #grantDetail .detail-grid>section{min-width:0;padding:20px 22px;border:1px solid var(--g-line);border-radius:var(--g-radius);background:#fff}
 #main #grantDetail .detail-grid>section:only-child,#main #grantDetail .detail-grid>section.wide{grid-column:1/-1}
-#main #grantDetail .detail-grid h2{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px;font-weight:800;color:var(--g-green)}
+#main #grantDetail .detail-grid h2{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px;font-weight:800;color:var(--g-charcoal)}
 #main #grantDetail .detail-grid h2::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--g-mango)}
 #main #grantDetail .detail-grid p{margin:0;font-size:16px;line-height:1.75;color:var(--g-ink);white-space:pre-line}
 #main #grantDetail .detail-grid p+p{margin-top:8px}
 #main #grantDetail .detail-actions{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0;padding:20px 0 0;border-top:1px solid var(--g-line)}
 #main #grantDetail .detail-actions a,#main #grantDetail .detail-actions a:first-of-type{
   display:inline-flex;align-items:center;justify-content:center;min-height:52px;margin:0;padding:0 22px;border-radius:12px;
-  background:var(--g-mango);color:#1d2a1f;font-weight:800;text-decoration:none
+  background:var(--g-mango);color:#161616;font-weight:800;text-decoration:none
 }
-#main #grantDetail .detail-actions a:first-child{background:var(--g-green-dd);color:#fff}
+#main #grantDetail .detail-actions a:first-child{background:var(--g-charcoal-dd);color:#fff}
 #main #grantDetail .detail-actions a:hover{filter:brightness(.95)}
 
 /* ───────── 모바일 ───────── */

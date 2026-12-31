@@ -6,20 +6,20 @@
    const root=form.closest('#register_member');
    if(root){
      root.style.cssText='max-width:720px;margin:20px auto;padding:12px;box-sizing:border-box;background:white;border-radius:18px';
-     const title=document.createElement('h1');title.textContent='카카오 회원가입';title.style.cssText='font-size:24px;color:#163f36;margin:12px 0';
+     const title=document.createElement('h1');title.textContent='카카오 회원가입';title.style.cssText='font-size:24px;color:#161616;margin:12px 0';
      root.prepend(title);
    }
-   const style=document.createElement('link');style.rel='stylesheet';style.href='/ai/assets/member-ui.css?v=40';document.head.append(style);
+   const style=document.createElement('link');style.rel='stylesheet';style.href='/ai/assets/member-ui.css?v=43';document.head.append(style);
    const box=document.createElement('section');box.id='mt-company-lookup';
-   box.style.cssText='padding:18px;margin:18px 0;background:#eff7f4;border-radius:14px;color:#173d36;line-height:1.65;text-align:left;box-sizing:border-box';
+   box.style.cssText='padding:18px;margin:18px 0;background:#f5f0e6;border-radius:14px;color:#161616;line-height:1.65;text-align:left;box-sizing:border-box';
    form.prepend(box);
    const add=(parent,tag,text)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
    add(box,'strong','맞춤 지원사업 받기 · 선택');
    add(box,'p','기업명이나 사업자번호로 조회한 뒤 회사를 선택하세요. 입력한 검색어는 기업정보 제공처에 전송됩니다.');
    const row=add(box,'div','');row.style.cssText='display:flex;gap:6px';
    const q=add(row,'input','');q.type='search';q.placeholder='기업명 또는 사업자번호';q.setAttribute('aria-label',q.placeholder);q.maxLength=50;q.autocomplete='off';
-   q.style.cssText='min-width:0;flex:1;padding:10px;border-radius:8px;border:1px solid #76918b;font-size:16px';
-   const btn=add(row,'button','조회');btn.type='button';btn.style.cssText='background:#163f36;color:#fff;padding:10px 16px;border:0;border-radius:8px';
+   q.style.cssText='min-width:0;flex:1;padding:10px;border-radius:8px;border:1px solid #6b6458;font-size:16px';
+   const btn=add(row,'button','조회');btn.type='button';btn.style.cssText='background:#161616;color:#fff;padding:10px 16px;border:0;border-radius:8px';
    const out=add(box,'div','');out.setAttribute('role','status');
    const options=add(box,'div','');options.hidden=true;
    function select(label,values){
@@ -75,7 +75,7 @@
        out.textContent=rows.length?'사업자등록증과 일치하는 기업을 선택하세요.':'검색된 기업이 없습니다. 가입 후 직접 등록할 수 있습니다.';
        for(const c of rows){
          const b=add(out,'button',[c.name,c.masked,c.status].filter(Boolean).join(' · '));b.type='button';
-         b.style.cssText='display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #bad1cc;border-radius:10px;background:white;color:#132b30;text-align:left;white-space:normal';
+         b.style.cssText='display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #99958d;border-radius:10px;background:white;color:#161616;text-align:left;white-space:normal';
          b.disabled=/휴업|폐업/.test(c.status||'');
          b.onclick=()=>choose(c);
        }
