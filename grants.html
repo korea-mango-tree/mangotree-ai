@@ -468,6 +468,7 @@
        const r=await fetch('/ai/grant-profile.php',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-MT-Token':sessionState.token},body:JSON.stringify(clear?{action:'clear'}:{profile:readCompany()})});
        if(!r.ok)throw Error();
        sessionState.profile=(await r.json()).profile;
+       window.dispatchEvent(new Event('mtree-profile-updated'));
        if(clear){company.value='';clearCompany();memberInfo.textContent='저장된 기업정보를 삭제했습니다.';return}
        memberInfo.textContent='내 기업정보를 저장했습니다. 다음 로그인부터 자동으로 불러옵니다.';msg.textContent='저장 완료';
        paintAccount();
@@ -501,7 +502,19 @@
        matcher.classList.add('saved-view');
        const title=matcher.querySelector(':scope > h2');
        title.textContent=c.name;
-       memberInfo.prepend(document.createTextNode([c.region,c.industry,c.size].filter(Boolean).join(' · ')+' '));
+       if(new URLSearchParams(location.search).get('profile')==='1'){
+         const card=add(memberInfo,'div','');
+         card.style.cssText='width:100%;padding:16px;background:#f7f7f5;border-radius:14px;overflow-wrap:anywhere';
+         add(card,'strong','내 기업정보');
+         const dl=add(card,'dl','');
+         dl.style.cssText='display:grid;grid-template-columns:80px minmax(0,1fr);gap:6px;margin:10px 0 0';
+         for(const [key,value,unit] of [['소재지',[c.region,c.district].filter(Boolean).join(' ')],['주업종',c.industry],['기업 규모',c.size],['세부 업종',c.products],['업력',c.years,'년'],['근로자',c.staff,'명'],['연매출',c.sales,'억원']]){
+           if(value==null||value==='')continue;
+           add(dl,'dt',key);add(dl,'dd',String(value)+(unit||'')).style.margin='0';
+         }
+         memberInfo.prepend(card);
+         title.style.overflowWrap='anywhere';
+       }else memberInfo.prepend(document.createTextNode([c.region,c.industry,c.size].filter(Boolean).join(' · ')+' '));
        edit.onclick=()=>{
          matcher.classList.remove('saved-view');title.textContent='우리 회사 지원사업 찾기';
          memberInfo.replaceChildren();company.focus();
