@@ -28,8 +28,8 @@
 #main #matcher.saved-view #profile>:is(#selected,.biz-grid,#facts,#profileActions){display:none!important}
 #main #matcher.saved-view #memberInfo{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#5a554c}
 #main #matcher.saved-view #memberInfo button{font-size:14px;min-height:40px;padding:6px 12px}
-</style><link rel="stylesheet" href="assets/grants-ui.css?v=54"><body><header id="header"><div class="wrap-lg nav"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><ul class="nav-links" id="navLinks"><li><a href="products.html">AI 컨설팅</a></li><li><a href="modules.html">AI 모듈</a></li><li><a href="platforms.html">플랫폼</a></li><li><a href="usecase.html">활용사례</a></li><li><a href="portfolio.html">포트폴리오</a></li><li><a href="pricing.html">요금제</a></li><li><a href="quote.html">견적문의</a></li><li class="nav-cta-m"><a href="diagnosis.html">무료 AI 진단 시작</a></li></ul><div class="nav-act"><a class="nav-ai" href="https://page-writer-six.vercel.app/" target="_blank" rel="noopener noreferrer">AI 기획<span class="sr-only"> (새 창에서 열림)</span><span class="nav-ai-ic" aria-hidden="true">↗</span></a><a href="diagnosis.html" class="nav-cta">무료 AI 진단 →</a><button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button></div></div></header><main id="main"><div id="grantList"><h1>정부지원사업</h1>
-<nav id="grantTabs" aria-label="지원사업 보기"><a href="#matcher">맞춤 추천</a><a href="#results">전체 검색</a></nav>
+</style><link rel="stylesheet" href="assets/grants-ui.css?v=56"><body><header id="header"><div class="wrap-lg nav"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><ul class="nav-links" id="navLinks"><li><a href="products.html">AI 컨설팅</a></li><li><a href="modules.html">AI 모듈</a></li><li><a href="platforms.html">플랫폼</a></li><li><a href="usecase.html">활용사례</a></li><li><a href="portfolio.html">포트폴리오</a></li><li><a href="pricing.html">요금제</a></li><li><a href="quote.html">견적문의</a></li><li class="nav-cta-m"><a href="diagnosis.html">무료 AI 진단 시작</a></li></ul><div class="nav-act"><a class="nav-ai" href="https://page-writer-six.vercel.app/" target="_blank" rel="noopener noreferrer">AI 기획<span class="sr-only"> (새 창에서 열림)</span><span class="nav-ai-ic" aria-hidden="true">↗</span></a><a href="diagnosis.html" class="nav-cta">무료 AI 진단 →</a><button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button></div></div></header><main id="main"><div id="grantList"><h1>정부지원사업</h1>
+<div id="loadingGrants" role="status">지원사업을 불러오는 중…</div><nav id="grantTabs" aria-label="지원사업 보기"><a href="#matcher">맞춤 추천</a><a href="#results">전체 검색</a></nav>
 <section style="scroll-margin-top:100px" id="matcher" aria-label="기업별 지원사업 찾기">
 
 <h2>우리 회사 지원사업 찾기</h2>
@@ -135,18 +135,20 @@
  }
  function highlights(parent,x){
    const panel=add(parent,'div','');panel.className='grant-facts';
-   const money=add(panel,'div',''),date=add(panel,'div','');
+   const money=add(panel,'div',''),date=add(parent,'div','');
+   date.className='notice-date';parent.querySelector(parent===detail?'h1':'h2').after(date);
+   if(parent!==detail&&parent.closest('#live,#automatic'))parent.classList.add('board-row');
    const info=x.evidence;
    const quote=(x.rule?.amount||'').trim().split(' ※')[0].replace(/\s+-\s*$/,'');
    add(money,'span',info?.label||(quote?'지원금액·비율 발췌':'지원금액'));
    add(money,'strong',info?.amount||quote||'공고문 확인');
-   if(info)add(money,'small','첨부 공고문 기준');
+
    const days=(x.period||'').match(/20\d\d-\d\d-\d\d/g)||[];
    const left=days.length===2?(Date.parse(days[1])-Date.parse(today()))/86400000:NaN;
    const label=add(date,'span','신청기한');
    if(left>=0&&left<=14)add(label,'em',left?'D-'+left:'오늘 마감');
    add(date,'strong',info?.end||(days.length===2?days[1].replaceAll('-','.'):(x.period||'공고문 확인')));
-   if(days.length===2)add(date,'small',days[0].replaceAll('-','.')+' 시작');
+   if(days.length===2&&parent===detail)add(date,'small',days[0].replaceAll('-','.')+' 접수 시작');
    const actions=add(panel,'div','');actions.className='fact-links';
    if(parent!==detail){
      const view=add(actions,'a','상세보기');view.href='#grant='+x.id;view.className='detail-link';
@@ -171,6 +173,17 @@
  function ictNotice(x){
    return x.id==='PBLN_000000000128350'&&x.revision==='2026-12-11 14:09:42';
  }
+ window.addEventListener('message',event=>{
+   const frame=detail.querySelector('.doc-view iframe');
+   if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.id!==detail.dataset.id)return;
+   const hint=detail.querySelector('.doc-view p');
+   if(event.data.type==='notice-loaded')hint.textContent='읽기용 미리보기 · 정확한 서식은 원문에서 확인하세요.';
+   if(event.data.type==='notice-error'){
+     frame.hidden=true;detail.querySelector('.doc-bar button').hidden=true;
+     hint.textContent='첨부파일을 열 수 없어 공고 요약을 표시합니다. 원문·첨부를 확인하세요.';
+     detail.querySelector('.notice-summary').open=true;
+   }
+ });
  async function showDocument(x){
    const wrap=add(detail,'section','');wrap.className='doc-view';
    const bar=add(wrap,'div','');bar.className='doc-bar';
@@ -179,7 +192,7 @@
    const original=add(bar,'a','원문·첨부 ↗');
    original.href='https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId='+x.id;
    original.target='_blank';original.rel='noopener noreferrer';
-   const hint=add(wrap,'p','공고문을 불러오고 있습니다…');
+   const hint=add(wrap,'p','공고문을 불러오고 있습니다…');hint.className='loading';hint.setAttribute('role','status');
    const copies={
     "PBLN_000000000128602": [
         "2026-12-30 14:59:04",
@@ -211,28 +224,23 @@
    const local=ictNotice(x)||pages>0;
    try{
      let src='assets/ict-128350.html';
-     if(!local){
-       const res=await fetch('https://mangotree-ai.vercel.app/api/grant-viewer?id='+x.id,{credentials:'omit',signal:AbortSignal.timeout(11000)});
-       if(!res.ok)throw Error();
-       src=(await res.json()).viewer;
-       if(!src?.startsWith('https://www.bizinfo.go.kr/DG_viewer/viewer/document/docviewer.do?'))throw Error();
-     }
+     if(!local)src='assets/reader/index.html?'+new URLSearchParams({id:x.id,name:x.file||'',rev:x.revision||''});
      if(!wrap.isConnected)return;
      const frame=add(wrap,'iframe','');frame.title=x.title+' 공고문';frame.referrerPolicy='no-referrer';
-     frame.setAttribute('sandbox',pages?'allow-same-origin':local?'':'allow-scripts allow-same-origin');
+     if(local)frame.setAttribute('sandbox',pages?'allow-same-origin':'');
      if(pages){
        const images=Array.from({length:pages},(_,i)=>'<img loading="'+(i?'lazy':'eager')+'" alt="공고문 '+(i+1)+'쪽" src="/ai/assets/notices/'+x.id.slice(-6)+'-'+(i+1)+'.webp">').join('');
        frame.srcdoc='<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>공고문</title><style>body{margin:0;background:#eee;font:14px sans-serif}img{display:block;width:100%;margin:0 auto 8px;background:white}input{position:fixed;opacity:0}label{position:sticky;top:0;left:0;display:block;cursor:pointer;padding:10px 14px;background:#f7f7f5;color:#191919;text-align:right}input:focus-visible+label{outline:2px solid #222;outline-offset:-3px}label:after{content:"＋ 확대"}input:checked+label:after{content:"－ 너비 맞춤"}input:checked~main{width:max(165%,800px)}</style><body><input id="zoom" type="checkbox" aria-label="공고문 확대"><label for="zoom"></label><main>'+images+'</main></body></html>';
      }else frame.src=src;
-     hint.textContent=pages?'공고 PDF · 총 '+pages+'쪽':local?'HWPX 읽기용 변환본 · 원본 서식은 원문에서 확인하세요.':'표시되지 않으면 원문·첨부를 열어 주세요.';
-     full.hidden=false;
+     hint.textContent=pages?'공고 PDF · 총 '+pages+'쪽':local?'HWPX 읽기용 변환본 · 원본 서식은 원문에서 확인하세요.':'첨부파일을 여는 중…';
+     hint.className='';full.hidden=false;
      full.onclick=()=>{
        const large=wrap.classList.toggle('expanded');
        full.textContent=large?'축소':'크게 보기';
        wrap.scrollIntoView({block:'start'});
      };
    }catch{
-     hint.textContent='미리보기를 불러오지 못했습니다. 원문·첨부에서 공고문을 확인하세요.';
+     hint.className='';hint.textContent='미리보기를 불러오지 못했습니다. 원문·첨부에서 공고문을 확인하세요.';
      const summary=wrap.nextElementSibling;if(summary?.tagName==='DETAILS')summary.open=true;
    }
  }
@@ -253,12 +261,13 @@
      }
      fromList=false;return;
    }
-   if(wasOpen&&oldId===id&&detail.querySelector('iframe')&&data?.rows.some(v=>v.id===id&&v.revision===detail.dataset.rev))return;
+   if(wasOpen&&oldId===id&&detail.querySelector('iframe:not([hidden])')&&data?.rows.some(v=>v.id===id&&v.revision===detail.dataset.rev))return;
    detail.replaceChildren();
    const back=add(detail,'button','검색 결과로');back.className='back-list';back.onclick=goList;
    const x=data?.rows.find(x=>x.id===id);
    if(!x){
-     add(detail,'p',!data&&!el('refresh').disabled?'공고를 불러오지 못했습니다.':!data?'공고를 불러오는 중입니다.':'현재 목록에 없는 공고입니다. 모집 종료 또는 공고 변경 여부를 확인하세요.');
+     const message=add(detail,'p',!data&&!el('refresh').disabled?'공고를 불러오지 못했습니다.':!data?'공고를 불러오는 중…':'현재 목록에 없는 공고입니다. 모집 종료 또는 공고 변경 여부를 확인하세요.');
+     if(el('refresh').disabled)message.setAttribute('role','status');
      if(!el('refresh').disabled)add(detail,'button','다시 조회').onclick=load;
      return;
    }
@@ -269,7 +278,7 @@
    detail.dataset.rev=x.revision;
    highlights(detail,ictNotice(x)?{...x,period:'',evidence:{label:'국내 연수업체 지원금',amount:'실습생 1인당 월 120만원',end:'2027년 · 각 17시 마감'}}:x);
    if(ictNotice(x)){
-     const date=detail.querySelector('.grant-facts>div:nth-child(2)');
+     const date=detail.querySelector('.notice-date');
      add(date,'small','국내 상반기 1.12 · 하반기 6.2');
      add(date,'small','글로벌 하반기 3.8');
    }
@@ -285,13 +294,18 @@
    const manual=requirements.find(r=>x.id.endsWith(r[0])&&x.revision===r[1]);
    const curatedRow=manual&&curated.get(id);
    if(curatedRow)block('세부 일정 및 지원 한도',[...curatedRow.querySelectorAll('small,strong,p')].map(n=>n.textContent).join('\n'));
+   if(x.evidence?.basis)block('지원금 계산',x.evidence.basis);
    if(x.evidence)block('첨부 근거',x.evidence.source);
    block('사업 개요',x.overview);
    block('신청 대상',x.target||'세부 공고문 확인');
    block('지원 내용 및 금액',x.support||'공고문에서 지원 규모를 확인하세요.');
    block('신청 방법',x.method||'기업마당 공고에서 접수 방법을 확인하세요.');
    block('문의처',x.contact);
-   const bottom=add(detail,'button','목록으로');bottom.onclick=goList;
+   const foot=add(detail,'div','');foot.className='notice-foot';
+   const apply=detail.querySelector('.go-apply');
+   if(apply?.textContent.includes('신청'))foot.append(apply.cloneNode(true));
+   const source=add(foot,'a','기업마당 원문·첨부파일 ↗');source.href=detail.querySelector('.doc-bar a')?.href||'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId='+x.id;source.target='_blank';source.rel='noopener noreferrer';
+   add(foot,'button','목록으로').onclick=goList;
    if(!wasOpen||oldId!==id){title.focus({preventScroll:true});scrollTo({top:0,behavior:'instant'})}
  }
  window.addEventListener('popstate',showGrant);
@@ -331,6 +345,7 @@
        add(area,'button','추가 확인이 필요한 공고 보기').onclick=()=>{el('bucket').value='review';autoMatch()};
      }
    }
+   if(rows.length)boardHead(area);
    for(const {x,yes,need,no} of rows.slice(0,matchLimit)){
      const card=add(area,'article','');
      add(card,'b',[x.area,x.org,x.created?.slice(0,10)===today()?'오늘 등록':''].filter(Boolean).join(' · '));
@@ -537,6 +552,10 @@
  setInterval(()=>{if(!document.hidden)ready()},60000);
 
  function short(text){return !text?'공고문 확인':text.length>105?text.slice(0,105)+'…':text}
+ function boardHead(area){
+   const head=add(area,'div','');head.className='board-head';head.setAttribute('aria-hidden','true');
+   for(const text of ['사업명 · 신청기한','지원금액','바로가기'])add(head,'span',text);
+ }
  function render(){
    const term=q.value.trim().toLowerCase();
    if(!data){
@@ -547,7 +566,7 @@
      }
      el('count').textContent='선별 공고 '+count+'건';return;
    }
-   list.replaceChildren();
+   list.replaceChildren();boardHead(list);
    let count=0;
    for(const x of data.rows){
      const phase=classify(x.period);
@@ -569,11 +588,11 @@
 
    }
    el('count').textContent=count?count.toLocaleString()+'건 중 '+Math.min(limit,count)+'건 표시':'일치하는 공고가 없습니다. 검색 조건을 바꿔보세요.';
-   el('more').hidden=count<=limit;
+   list.firstElementChild.hidden=!count;el('more').hidden=count<=limit;
  }
  async function load(){
    if(el('refresh').disabled)return;
-   el('refresh').disabled=true;
+   el('refresh').disabled=true;el('loadingGrants').hidden=false;
    el('status').textContent='기업마당에서 불러오는 중…';
    try{
      const r=await fetch('https://mangotree-ai.vercel.app/api/bizinfo',{credentials:'omit',signal:AbortSignal.timeout(24000)});
@@ -594,7 +613,7 @@
      healthy=false;el('status').textContent='실시간 조회 실패 · '+(data?stamp(data.updated)+' 자료 표시':'이전 선별 자료 표시');
    }finally{
      backup.hidden=!!data;field.disabled=period.disabled=!data;
-     el('refresh').disabled=false;render();ready();if(location.hash.startsWith('#grant='))showGrant();
+     el('loadingGrants').hidden=true;el('refresh').disabled=false;render();ready();if(location.hash.startsWith('#grant='))showGrant();
    }
  }
  function reset(){limit=12;render()}

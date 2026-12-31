@@ -1,0 +1,13 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src blob: data:; style-src 'unsafe-inline'; connect-src 'self' https://mangotree-ai.vercel.app; font-src blob: data:; base-uri 'none'">
+<title>공고문 읽기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee;color:#191919;font:14px system-ui,sans-serif}
+header{position:sticky;top:0;left:0;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f7f7f5;border-bottom:1px solid #ddd;z-index:1}
+button{background:white;border:1px solid #ccc;border-radius:8px;padding:7px 12px;cursor:pointer}
+section{background:white;margin:0 auto 8px;min-height:32px;overflow:hidden}
+img,canvas{width:100%;height:auto;display:block}main.zoom{width:max(165%,850px)}
+body[aria-busy=true] main:before{content:'';display:block;width:24px;height:24px;border-radius:50%;border:3px solid #ddd;border-top-color:#191919;animation:spin .9s linear infinite;margin:60px auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<body aria-busy="true"><header><span role="status">첨부 공고문을 불러오는 중…</span><button hidden>＋ 확대</button></header><main></main><script type="module" src="reader.js"></script>
