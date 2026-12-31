@@ -9,7 +9,7 @@
 #main .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
 #main button,#main select{padding:10px 14px;font:inherit;border-radius:10px;background:#f5f0e6;color:#161616;border:1px solid #e2e2e2;cursor:pointer}
 #main button:disabled{opacity:.55}#main #more{display:block;margin:10px auto 30px}
-#main [hidden]{display:none!important}#status{color:#161616;font-size:14px}#main article p{margin-top:8px}
+#main [hidden]{display:none!important}#status:empty{display:none}#status{color:#161616;font-size:14px}#main article p{margin-top:8px}
 
 #matcher{background:#f5f0e6;border:1px solid #e2e2e2;border-radius:22px;padding:clamp(16px,4vw,36px);margin:25px 0 45px}
 #main #lookup input{flex:1 1 235px;min-width:0;margin:0}#main #lookup button{background:#161616;color:white;padding:16px 23px}
@@ -704,7 +704,6 @@
      field.length=1;
      for(const name of [...new Set(next.rows.map(x=>x.area).filter(Boolean))].sort())field.add(new Option(name,name));
      field.value=selected;data=next;healthy=true;
-     el('status').textContent='기업마당 조회 '+stamp(data.updated)+' KST · 최대 1분 캐시';
    }catch{
      healthy=false;el('status').textContent='실시간 조회 실패 · '+(data?stamp(data.updated)+' 자료 표시':'이전 선별 자료 표시');
    }finally{
