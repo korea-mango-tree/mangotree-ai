@@ -19,6 +19,11 @@
 #matcher legend{font-weight:750;padding:0 6px}#notice{margin-top:14px;font-weight:650}
 #main #choices button{background:white;text-align:left;white-space:normal;overflow-wrap:anywhere;max-width:100%}
 #matches article{margin-top:20px}
+#main .biz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:18px 0}
+#main .biz-grid label{display:block;margin:0;font-weight:600;min-width:0}
+#main .biz-grid input,#main .biz-grid select{display:block;background:white;border:1px solid #97aba7;padding:10px;margin:4px 0;width:100%;box-sizing:border-box;font-weight:400}
+#manualChecks,#automatic{margin-top:20px}#matcher summary{cursor:pointer;font-weight:bold;padding:12px 0}
+#main .controls select{max-width:100%}
 </style><body><header id="header"><div class="wrap-lg nav"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><ul class="nav-links" id="navLinks"><li><a href="products.html">AI 컨설팅</a></li><li><a href="modules.html">AI 모듈</a></li><li><a href="platforms.html">플랫폼</a></li><li><a href="usecase.html">활용사례</a></li><li><a href="portfolio.html">포트폴리오</a></li><li><a href="pricing.html">요금제</a></li><li><a href="quote.html">견적문의</a></li><li class="nav-cta-m"><a href="diagnosis.html">무료 AI 진단 시작</a></li></ul><div class="nav-act"><a class="nav-ai" href="https://page-writer-six.vercel.app/" target="_blank" rel="noopener noreferrer">AI 기획<span class="sr-only"> (새 창에서 열림)</span><span class="nav-ai-ic" aria-hidden="true">↗</span></a><a href="diagnosis.html" class="nav-cta">무료 AI 진단 →</a><button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button></div></div></header><main id="main"><b>기업마당  /  정부 지원사업</b><h1>지원사업 찾기</h1>
 <section style="scroll-margin-top:100px" id="matcher" aria-label="기업별 지원사업 찾기">
 <b>기업별 맞춤 검색</b>
@@ -30,15 +35,28 @@
 <div id="notice" role="status"></div><div id="choices" class="controls"></div>
 <section id="profile" hidden>
 <h2 id="selected"></h2>
-<label>사업장 소재지 <select id="region"><option value="">선택하세요</option><option>강원</option><option>강원 외</option></select></label>
-<div id="facts"></div><div id="checks"></div>
-<div id="matches" aria-live="polite"></div></section>
+<div class="biz-grid">
+<label>시·도<select id="region"><option value="">선택</option></select></label>
+<label>시·군·구<input id="district" placeholder="예: 춘천시" maxlength="20"></label>
+<label>주 업종<select id="industry"><option value="">선택</option></select></label>
+<label>기업 규모<select id="size"><option value="">확인 전</option><option>소상공인</option><option>중소기업</option><option>중견기업</option><option>대기업</option></select></label>
+<label>업력 (만 년)<input id="years" min="0" max="300" type="number" placeholder="선택 입력"></label>
+<label>상시근로자 (명)<input id="staff" min="0" type="number" placeholder="선택 입력"></label>
+<label>연매출 (억원)<input id="sales" min="0" step="any" type="number" placeholder="선택 입력"></label>
+<label>세부 업종·제품<input id="products" maxlength="80" placeholder="예: 웹개발, AI"></label>
+</div>
+<div id="facts"></div>
+<div class="controls"><select id="bucket" aria-label="매칭 결과 구분"><option value="likely">접수 기간 중 · 조건 일치 후보</option><option value="review">추가 확인 필요</option><option value="soon">접수 예정</option><option value="exclude">조건 불일치·마감</option></select>
+<select id="recent" aria-label="신규 공고"><option value="">전체 등록일</option><option value="1">오늘 등록</option><option value="7">최근 7일</option></select></div>
+<div id="automatic" aria-live="polite"></div>
+<details id="manualChecks"><summary>원문을 검토한 사업의 세부 자격 확인</summary><div id="checks"></div><div id="matches" aria-live="polite"></div></details>
+</section>
 </section>
 <h2 id="results" style="scroll-margin-top:100px">정부지원사업 전체 검색</h2>
 <p>신청 대상과 지원 내용을 검색하고, 실제 접수 일정과 예산은 공고 원문에서 확인하세요.</p>
 <div class="controls"><span id="status" role="status">기업마당에서 불러오는 중…</span><button id="refresh">새로고침</button></div>
 <input type="search" id="q" aria-label="지원사업 검색" placeholder="분야·지역 검색 (예: 강원, ICT, 식품)"><div class="controls"><select aria-label="지원 분야" id="category"><option value="">전체 분야</option></select><select aria-label="신청 기간" id="period"><option value="">전체 일정</option><option>접수 기간 중</option><option>접수 예정</option><option>기한 확인 필요</option></select><button id="clear">초기화</button></div>
-<div id="count" aria-live="polite"></div><section id="live"></section><button id="more" hidden>더 보기</button><section id="backup" hidden><h2>2026. 12. 31. 기준 선별 공고</h2><article data-end="2027-01-12" data-start=""><b>전국 · 인력</b><h2>ICT 학점연계 프로젝트 인턴십 · 국내 상반기</h2><small>신청 마감 2027-01-12 17:00 · 정보통신기획평가원</small><strong>실습생 1인당 월 120만원 × 4개월</strong><p>ICT 직무와 지도 인력을 갖춘 중소기업 등. 기업은 실습생에게 월 223만 6,300원 이상을 지급해야 합니다.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128350" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a><a href="https://ictintern.or.kr/main.do" target="_blank" rel="noopener noreferrer">인턴십 신청 사이트 ↗</a></article><article data-end="2027-01-08" data-start=""><b>전국 · 식품</b><h2>공동기술개발 · 기술사업화 지원</h2><small>신청 마감 2027-01-08 · 한국식품산업클러스터진흥원</small><strong>최대 7,000만원 · 기능성 분야 최대 1억원</strong><p>13시 마감. 디지털식품정보플랫폼 가입 식품기업 등 대상. BASA 경영진단 신청이 선행되어야 하며 공동개발 방식으로 지원합니다.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128383" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a><small> 기업마당 공고의 사업신청 바로가기 이용</small></article><article data-end="2027-01-21" data-start=""><b>강원 · 농식품</b><h2>농촌융복합활성화 기능보강</h2><small>신청 마감 2027-01-21 · 강원특별자치도</small><strong>공공 부담 3,500만~7,000만원 · 자부담 30%</strong><p>18시 마감. 강원도 내 농업법인 또는 농촌융복합 인증 경영체 등. 총사업비 5천만~1억원 기준이며 운영실적과 이전 수혜 제한을 확인하세요. 시군 담당부서 방문 접수.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128513" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a></article><article data-end="2026-12-31" data-start=""><b>강원 · 소프트웨어</b><h2>디지털 품질 컨설팅 및 테스팅</h2><small>사업 종료 2026-12-31 · 강원테크노파크</small><strong>서비스 지원 · 현금 지급 없음</strong><p>강원 소재 디지털 제품·서비스 개발기업 대상. 사업 종료일 기준으로 당일 접수 가능 여부는 센터 확인이 필요합니다. 방문 또는 이메일 접수.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000120894" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a><a href="mailto:chaejh@gwtp.or.kr" target="_blank" rel="noopener noreferrer">이메일 작성 ↗</a></article><article data-end="2027-01-21" data-start="2027-01-06"><b>전국 · 인력</b><h2>청년 AI 첫 일자리 경력지원</h2><small>신청 마감 2027-01-21 · 한국산업인력공단</small><strong>청년 1인당 월 최대 235만원</strong><p>1월 6일 접수 시작, 21일 18시 마감. AI 프로젝트와 적정 근로조건을 제공하고 유형별 규모 요건을 갖춘 기업 대상입니다.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128580" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a><a href="https://hrd4u.or.kr/youthfirstjob" target="_blank" rel="noopener noreferrer">신청 사이트 ↗</a></article></section><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do" target="_blank" rel="noopener noreferrer">기업마당 전체 공고 ↗</a></main><footer><div class="wrap"><div class="foot"><div class="fbrand"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><p>커머스, AI로 자동화하세요.</p><ul class="foot-sns" aria-label="망고트리 운영 SNS"><li><a href="https://blog.naver.com/mtree712" target="_blank" rel="noopener noreferrer" aria-label="망고트리 네이버 블로그 (새 창)" title="망고트리 네이버 블로그 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><path d="M8 7.5v9h2.6v-4.6l2.8 4.6H16v-9h-2.6v4.6l-2.8-4.6z" fill="#fff"/></svg></a></li><li><a href="https://www.instagram.com/mangotree_official/" target="_blank" rel="noopener noreferrer" aria-label="망고트리 인스타그램 (새 창)" title="망고트리 인스타그램 (새 창)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg></a></li><li><a href="https://www.youtube.com/@%EB%A7%9D%EA%B3%A0%ED%8A%B8%EB%A6%AC-j3h" target="_blank" rel="noopener noreferrer" aria-label="망고트리 유튜브 (새 창)" title="망고트리 유튜브 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.8v6.4l5.6-3.2z" fill="#fff"/></svg></a></li></ul></div><div class="foot-cols"><div class="fcol"><h5>Product</h5><a href="products.html">AI 컨설팅</a><a href="modules.html">AI 모듈</a><a href="platforms.html">플랫폼</a></div><div class="fcol"><h5>Explore</h5><a href="about.html">회사소개</a><a href="usecase.html">활용사례</a><a href="pricing.html">요금제</a></div><div class="fcol"><h5>Contact</h5><a href="diagnosis.html">무료 AI 진단</a><a href="https://pf.kakao.com/_BxelfC/chat" target="_blank" rel="noopener noreferrer">카카오톡 상담<span class="sr-only"> (새 창)</span></a></div></div></div><address class="foot-biz"><p class="foot-biz-name">주식회사 망고트리</p><dl><div><dt>대표자</dt><dd>정진용&nbsp;· 유재훈</dd></div><div><dt>사업자등록번호</dt><dd>798-87-01989</dd></div><div><dt>대표전화</dt><dd><a href="tel:1588-6386">1588-6386</a> <span class="foot-hours">(평일 08:30~17:30)</span></dd></div><div><dt>팩스</dt><dd>033-251-3602</dd></div><div><dt>이메일</dt><dd><a href="mailto:mtree712@naver.com">mtree712@naver.com</a></dd></div><div><dt>입금계좌</dt><dd>농협 301-0304-9524-61 <span class="foot-nowrap">(주)망고트리</span></dd></div></dl><dl class="foot-biz-addr"><div class="wide"><dt>본사</dt><dd>강원특별자치도 춘천시 퇴계농공로 87 창조비즈타워 503호, 504호</dd></div><div class="wide"><dt>지사</dt><dd>경기도 가평군 가평읍 보납로6번길&nbsp;13-1</dd></div></dl></address><div class="foot-bottom"><span>© 2026 MANGOTREE AI+</span><span>Create&nbsp;· Connect&nbsp;· Analyze&nbsp;· Automate&nbsp;· Grow</span></div></div></footer><script>
+<div id="count" aria-live="polite"></div><section id="live"></section><button id="more" hidden>더 보기</button><section id="backup" hidden><h2>2026. 12. 31. 기준 선별 공고</h2><article data-end="2027-01-12" data-start=""><b>전국 · 인력</b><h2>ICT 학점연계 프로젝트 인턴십 · 국내 상반기</h2><small>신청 마감 2027-01-12 17:00 · 정보통신기획평가원</small><strong>실습생 1인당 월 120만원 × 4개월</strong><p>ICT 직무와 지도 인력을 갖춘 중소기업 등. 기업은 실습생에게 월 223만 6,300원 이상을 지급해야 합니다.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128350" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a><a href="https://ictintern.or.kr/main.do" target="_blank" rel="noopener noreferrer">인턴십 신청 사이트 ↗</a></article><article data-end="2027-01-08" data-start=""><b>전국 · 식품</b><h2>공동기술개발 · 기술사업화 지원</h2><small>신청 마감 2027-01-08 · 한국식품산업클러스터진흥원</small><strong>최대 7,000만원 · 기능성 분야 최대 1억원</strong><p>13시 마감. 디지털식품정보플랫폼 가입 식품기업 등 대상. BASA 경영진단 신청이 선행되어야 하며 공동개발 방식으로 지원합니다.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128383" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a><small> 기업마당 공고의 사업신청 바로가기 이용</small></article><article data-end="2027-01-21" data-start=""><b>강원 · 농식품</b><h2>농촌융복합활성화 기능보강</h2><small>신청 마감 2027-01-21 · 강원특별자치도</small><strong>공공 부담 3,500만~7,000만원 · 자부담 30%</strong><p>18시 마감. 강원도 내 농업법인 또는 농촌융복합 인증 경영체 등. 총사업비 5천만~1억원 기준이며 운영실적과 이전 수혜 제한을 확인하세요. 시군 담당부서 방문 접수.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128513" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a></article><article data-end="2026-12-31" data-start=""><b>강원 · 소프트웨어</b><h2>디지털 품질 컨설팅 및 테스팅</h2><small>사업 종료 2026-12-31 · 강원테크노파크</small><strong>서비스 지원 · 현금 지급 없음</strong><p>강원 소재 디지털 제품·서비스 개발기업 대상. 사업 종료일 기준으로 당일 접수 가능 여부는 센터 확인이 필요합니다. 방문 또는 이메일 접수.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000120894" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a><a href="mailto:chaejh@gwtp.or.kr" target="_blank" rel="noopener noreferrer">이메일 작성 ↗</a></article><article data-end="2027-01-21" data-start="2027-01-06"><b>전국 · 인력</b><h2>청년 AI 첫 일자리 경력지원</h2><small>신청 마감 2027-01-21 · 한국산업인력공단</small><strong>청년 1인당 월 최대 235만원</strong><p>1월 6일 접수 시작, 21일 18시 마감. AI 프로젝트와 적정 근로조건을 제공하고 유형별 규모 요건을 갖춘 기업 대상입니다.</p><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128580" target="_blank" rel="noopener noreferrer">공고·신청서 ↗</a><a href="https://hrd4u.or.kr/youthfirstjob" target="_blank" rel="noopener noreferrer">신청 사이트 ↗</a></article></section><a href="https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do" target="_blank" rel="noopener noreferrer">기업마당 전체 공고 ↗</a></main><footer><div class="wrap"><div class="foot"><div class="fbrand"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><p>커머스, AI로 자동화하세요.</p><ul class="foot-sns" aria-label="망고트리 운영 SNS"><li><a href="https://blog.naver.com/mtree712" target="_blank" rel="noopener noreferrer" aria-label="망고트리 네이버 블로그 (새 창)" title="망고트리 네이버 블로그 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="currentColor"/><path d="M8 7.5v9h2.6v-4.6l2.8 4.6H16v-9h-2.6v4.6l-2.8-4.6z" fill="#fff"/></svg></a></li><li><a href="https://www.instagram.com/mangotree_official/" target="_blank" rel="noopener noreferrer" aria-label="망고트리 인스타그램 (새 창)" title="망고트리 인스타그램 (새 창)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg></a></li><li><a href="https://www.youtube.com/@%EB%A7%9D%EA%B3%A0%ED%8A%B8%EB%A6%AC-j3h" target="_blank" rel="noopener noreferrer" aria-label="망고트리 유튜브 (새 창)" title="망고트리 유튜브 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.8v6.4l5.6-3.2z" fill="#fff"/></svg></a></li></ul></div><div class="foot-cols"><div class="fcol"><h5>Product</h5><a href="products.html">AI 컨설팅</a><a href="modules.html">AI 모듈</a><a href="platforms.html">플랫폼</a></div><div class="fcol"><h5>Explore</h5><a href="about.html">회사소개</a><a href="usecase.html">활용사례</a><a href="pricing.html">요금제</a></div><div class="fcol"><h5>Contact</h5><a href="diagnosis.html">무료 AI 진단</a><a href="https://pf.kakao.com/_BxelfC/chat" target="_blank" rel="noopener noreferrer">카카오톡 상담<span class="sr-only"> (새 창)</span></a></div></div></div><address class="foot-biz"><p class="foot-biz-name">주식회사 망고트리</p><dl><div><dt>대표자</dt><dd>정진용&nbsp;· 유재훈</dd></div><div><dt>사업자등록번호</dt><dd>798-87-01989</dd></div><div><dt>대표전화</dt><dd><a href="tel:1588-6386">1588-6386</a> <span class="foot-hours">(평일 08:30~17:30)</span></dd></div><div><dt>팩스</dt><dd>033-251-3602</dd></div><div><dt>이메일</dt><dd><a href="mailto:mtree712@naver.com">mtree712@naver.com</a></dd></div><div><dt>입금계좌</dt><dd>농협 301-0304-9524-61 <span class="foot-nowrap">(주)망고트리</span></dd></div></dl><dl class="foot-biz-addr"><div class="wide"><dt>본사</dt><dd>강원특별자치도 춘천시 퇴계농공로 87 창조비즈타워 503호, 504호</dd></div><div class="wide"><dt>지사</dt><dd>경기도 가평군 가평읍 보납로6번길&nbsp;13-1</dd></div></dl></address><nav aria-label="회원 메뉴" style="display:flex;align-items:center;gap:18px;margin:18px 0 12px;font-size:14px"><a style="display:inline-flex;align-items:center;justify-content:center;padding:10px 21px;border:1px solid currentColor;border-radius:24px;color:inherit;font-weight:650" href="https://mangotree.co.kr/bbs/login.php?url=%2Fai%2Fgrants.html">로그인</a><a style="color:inherit;padding:10px 0" href="https://mangotree.co.kr/bbs/register.php">회원가입</a></nav><div class="foot-bottom"><span>© 2026 MANGOTREE AI+</span><span>Create&nbsp;· Connect&nbsp;· Analyze&nbsp;· Automate&nbsp;· Grow</span></div></div></footer><script>
 (()=>{
  const el=id=>document.getElementById(id);
  const q=el('q'),field=el('category'),period=el('period'),list=el('live'),backup=el('backup');
@@ -58,6 +76,101 @@
    const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
  }
  const company=el('company'), notice=el('notice'), choices=el('choices'), region=el('region'), profile=el('profile');
+ const industries=['소프트웨어·AI','식품·농축산','광고·콘텐츠','제조','유통·쇼핑몰','외식·음식점','관광·숙박','바이오·의료','건설','수산','기타'];
+ for(const v of '서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주'.split(' '))region.add(new Option(v,v));
+ for(const v of industries)el('industry').add(new Option(v,v));
+ let matchLimit=8;
+ const profileIds=['region','district','industry','size','years','staff','sales','products'];
+ function decide(x,p){
+   const rule=x.rule,yes=[],need=[],no=[];
+   if(!rule)return {group:'review',yes,need:['데이터 갱신 필요'],no,score:0};
+   const phase=classify(x.period);
+   if(!phase)no.push('접수 종료');
+   if(phase==='기한 확인 필요')need.push('접수 여부·잔여 예산');
+   const mismatch=rule.exception?need:no;
+   if(rule.regions.length){
+     if(!p.region)need.push('소재지 확인');
+     else if(rule.regions.includes(p.region))yes.push('지역 '+p.region);
+     else mismatch.push('대상 지역 '+rule.regions.join('·'));
+   }
+   if(rule.district){
+     if(!p.district)need.push(rule.district+' 소재 여부');
+     else if(p.district===rule.district)yes.push(rule.district);
+     else mismatch.push('시군구 '+rule.district);
+   }
+   if(rule.size.length){
+     if(!p.size)need.push('규모 '+rule.size.join('·'));
+     else if(rule.size.includes(p.size)||(p.size==='소상공인'&&rule.size.includes('중소기업')))yes.push(p.size);
+     else need.push('기업 구분 '+rule.size.join('·'));
+   }
+   for(const [key,n,op,evidence] of rule.bounds){
+     if(p[key]===''){need.push(evidence);continue}
+     const value=Number(p[key]);
+     const ok=({이상:value>=n,초과:value>n,미만:value<n,이하:value<=n,이내:value<=n})[op];
+     if(ok)yes.push(evidence);else mismatch.push(evidence+' 기준일 확인');
+   }
+   const direct=rule.industry.includes(p.industry);
+   if(direct)yes.push(p.industry);
+   else if(rule.industry.length)need.push('대상 업종 '+rule.industry.join('·'));
+   const hay=(x.title+' '+x.target).toLowerCase();
+   const hits=p.products.toLowerCase().split(/[,\s]+/).filter(v=>v.length>=2&&hay.includes(v));
+   if(hits.length)yes.push('관련어 '+hits.join('·'));
+   if(rule.exception)need.push('예외·우대 조건');
+   if(x.partial)need.push('요약 범위 외 조건');
+   if(/예비창업자|특허|인증|컨소시엄|입주기업|수출실적|선정기업|연구기관|소재지 이전|청년|여성기업|장애인기업|사회적기업|마을기업|근로자 본인|재직자|비영리|협동조합|농업법인|사업자등록이 없는/.test(x.target))need.push('별도 자격·증빙');
+   if(!yes.length)need.push('대조할 기업 조건 부족');
+   const specific=direct||hits.length||rule.bounds.length||rule.district;
+   if(!specific)need.push('세부 사업 대상');
+   const group=no.length?'exclude':phase==='접수 예정'?'soon':need.length?'review':'likely';
+   return {group,yes,no,need,score:yes.length+Number(direct)*6+hits.length*4+(phase==='접수 기간 중'?3:0)};
+ }
+ function extraLinks(card,x){
+   const official=add(card,'a','공고·신청 방법 ↗');
+   official.href='https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId='+encodeURIComponent(x.id);
+   official.target='_blank';official.rel='noopener noreferrer';
+   if(x.apply&&/^https:\/\//.test(x.apply)){
+     const apply=add(card,'a','신청 사이트 ↗');apply.href=x.apply;apply.target='_blank';apply.rel='noopener noreferrer';
+   }
+ }
+ function autoMatch(){
+   const area=el('automatic');area.replaceChildren();
+   if(profile.hidden)return;
+   if(!healthy||!data||Date.now()-Date.parse(data.updated)>600000){add(area,'p','최신 공고 확인 후 분석합니다.');return}
+   const p=Object.fromEntries(profileIds.map(k=>[k,el(k).value.trim()]));
+   if(!el('confirmCompany').checked||!p.region||!p.industry||el('profile').querySelector('input:invalid')){
+     add(area,'p','시·도와 주 업종을 선택하고 영업 상태 및 숫자 입력을 확인하세요.');return;
+   }
+   const groups={likely:[],review:[],soon:[],exclude:[]};
+   const range=Number(el('recent').value);
+   const from=new Date(Date.now()+32400000-(range-1)*86400000).toISOString().slice(0,10);
+   for(const x of data.rows){
+     const verdict=decide(x,p);
+     if(!range||x.created?.slice(0,10)>=from)groups[verdict.group].push({x,...verdict});
+   }
+   const labels=['일치 후보','확인 필요','접수 예정','불일치·마감'];
+   const counts=Object.values(groups).map((a,i)=>labels[i]+' '+a.length+'건');
+   add(area,'h2',data.rows.length.toLocaleString()+'건 분석');
+   add(area,'b',counts.join(' · '));
+   add(area,'p','기업마당 공개 요약과 입력값을 대조한 결과입니다. 별첨의 제외 조건과 실제 접수 여부는 원문에서 확인하세요.');
+   const rows=groups[el('bucket').value].sort((a,b)=>b.score-a.score||String(b.x.created).localeCompare(String(a.x.created)));
+   if(!rows.length)add(area,'p','이 구분에 해당하는 공고가 없습니다. 다른 구분이나 등록일을 선택하세요.');
+   for(const {x,yes,need,no} of rows.slice(0,matchLimit)){
+     const card=add(area,'article','');
+     add(card,'b',[x.area,x.org,x.created?.slice(0,10)===today()?'오늘 등록':''].filter(Boolean).join(' · '));
+     add(card,'h2',x.title);add(card,'small','신청 기간  '+(x.period||'원문 확인'));
+     add(card,'strong',x.rule?.amount?'금액·비율 발췌  '+x.rule.amount:'지원액  공고문 확인');
+     if(yes.length)add(card,'p','일치  |  '+yes.join(', '));
+     if(no.length||need.length)add(card,'p','검토  |  '+no.concat(need).join(', '));
+     const more=add(card,'details','');add(more,'summary','신청 대상·지원 내용 보기');
+     for(const text of [x.target,x.support,x.method])if(text)add(more,'p',text);
+     extraLinks(card,x);
+   }
+   if(rows.length>matchLimit){
+     const more=add(area,'button','8건 더 보기');more.onclick=()=>{matchLimit+=8;autoMatch()};
+   }
+ }
+ for(const k of [...profileIds,'bucket','recent'])el(k).addEventListener('input',()=>{matchLimit=8;ready()});
+
  const requirements=[
  ['128350','2026-12-11 14:09:42','2027-01-12T17:00','ICT 인턴십','국내 ICT 실습 직무·지도 인력을 제공하는 중소기업 등 공고상 연수업체입니다.','월 223만 6,300원 이상 수당 지급과 산재보험 가입이 가능하고 국가 R&D 참여제한이 없습니다.'],
  ['128383','2026-12-15 15:08:50','2027-01-08T13:00','식품 공동개발','플랫폼 가입 등 대상 요건을 갖춘 식품기업이며 모집 분야 공동개발과 기업부담금 20~60% 부담이 가능합니다.','BASA 경영진단을 신청했고 중복 수혜·제재·체납·채무불이행 등 제외 사유가 없습니다.'],
@@ -88,13 +201,14 @@
    match();
  }
  function match(){
+   autoMatch();
    const box=el('matches');box.replaceChildren();
    if(profile.hidden)return;
    if(!healthy){add(box,'p','실시간 공고를 확인할 수 없어 매칭을 중지했습니다. 전체 공고에서 새로고침해 주세요.');return}
    const rules=eligibleRules();
    const found=rules.filter(([code,,,,,,local])=>region.value&&(!local||region.value==='강원')&&el('confirmCompany').checked&&el('first'+code).checked&&el('second'+code).checked);
-   add(box,'h2','입력 조건 일치 '+found.length+'건');
-   add(box,'small','현재 대조 가능한 공고 '+rules.length+'건 · 원문 검토를 마친 사업 중 접수 기간과 확인한 조건이 모두 맞는 경우만 표시합니다. 미확인·변경 공고는 제외하며 최종 자격은 주관기관이 심사합니다.');
+   add(box,'h2','세부 체크 일치 '+found.length+'건');
+   add(box,'small','별도 세부 확인 공고 '+rules.length+'건 · 원문 검토를 마친 사업 중 접수 기간과 확인한 조건이 모두 맞는 경우만 표시합니다. 미확인·변경 공고는 제외하며 최종 자격은 주관기관이 심사합니다.');
    for(const [code] of found){
      const card=curated.get('PBLN_000000000'+code).cloneNode(true);card.hidden=false;box.append(card);
    }
@@ -104,7 +218,11 @@
    if(/휴업|폐업/.test(c.status||'')){notice.textContent='휴업·폐업 상태로 조회되어 매칭하지 않습니다.';return}
    profile.hidden=false;el('selected').textContent=c.name;
    notice.textContent=[c.source,c.masked,c.status,c.address,c.category].filter(Boolean).join(' · ');
-   region.value=/^강원/.test(c.address||'')?'강원':c.address?'강원 외':'';
+   for(const k of profileIds)el(k).value='';
+   matchLimit=8;el('bucket').value='likely';el('recent').value='';
+   region.value=Array.from(region.options).find(o=>o.value&&c.address?.startsWith(o.value))?.value||'';
+   el('district').value=c.address?.match(/(?:^| )([가-힣]{2,6}[시군구])(?: |$)/)?.[1]||'';
+   if(c.source.startsWith('망고트리 홈페이지')){el('industry').value='소프트웨어·AI';el('products').value='소프트웨어, 웹개발, AI, 콘텐츠'}
    el('facts').replaceChildren();el('checks').replaceChildren();
    check(el('facts'),'confirmCompany','선택한 사업체와 소재지가 맞고 현재 정상 영업 중입니다.');
    add(el('facts'),'small','해당하는 조건만 체크하세요. 확인하지 않은 항목은 결과에서 제외합니다.');
@@ -161,7 +279,7 @@
    const sum=[1,3,7,1,3,7,1,3,5].reduce((n,w,i)=>n+w*Number(d[i]),0)+Math.floor(Number(d[8])*5/10);
    return (10-sum%10)%10===Number(d[9])&&!/^(.)\1+$/.test(d);
  }
- setInterval(match,60000);
+ setInterval(()=>{if(!document.hidden)ready()},60000);
 
  function render(){
    const term=q.value.trim().toLowerCase();
@@ -188,14 +306,13 @@
      add(card,'p','대상  |  '+(x.target||'공고문 확인'));
      add(card,'p','지원 내용  |  '+(x.support||'금액과 지원 방식은 공고문 확인'));
      const extra=curated.get(x.id);
-     if(extra && today()<=extra.dataset.end){
+     if(extra && today()<=extra.dataset.end && requirements.some(r=>x.id.endsWith(r[0])&&x.revision===r[1])){
        const detail=add(card,'details','');
        add(detail,'summary','세부 일정·지원금 확인 (2026. 12. 31. 검토)');
        detail.append(...[...extra.children].slice(2).map(node=>node.cloneNode(true)));
      }
-     const link=add(card,'a','신청 방법·원문 ↗');
-     link.href='https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId='+encodeURIComponent(x.id);
-     link.target='_blank';link.rel='noopener noreferrer';
+     extraLinks(card,x);
+
    }
    el('count').textContent=count?count.toLocaleString()+'건 중 '+Math.min(limit,count)+'건 표시':'일치하는 공고가 없습니다. 검색 조건을 바꿔보세요.';
    el('more').hidden=count<=limit;

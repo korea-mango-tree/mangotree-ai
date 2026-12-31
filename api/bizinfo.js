@@ -1,3 +1,4 @@
+const {analyze,application}=require('../lib/eligibility');
 const origins = new Set(['https://mangotree.co.kr','https://www.mangotree.co.kr','https://mangotree-ai.vercel.app']);
 let shared;
 function plain(value, max=180) {
@@ -20,10 +21,15 @@ async function collect(key) {
   const rest = await Promise.all(Array.from({length:Math.ceil(total/500)-1},(_,i)=>page(i+2)));
   const rows = first.concat(...rest).map(x=>{
     if(!/^PBLN_\d+$/.test(x.pblancId)||!x.pblancNm) throw Error();
-    const parts=plain(x.bsnsSumryCn,3000).split('☞');
+    const parts=plain(x.bsnsSumryCn,30000).split('☞');
+    const target=plain(parts[1]||x.trgetNm,15000);
+    const support=plain(parts.slice(2).join(' · '),15000);
+    const rule=analyze(x.pblancNm,target,support);
     return {id:x.pblancId,revision:plain(x.updtPnttm,25),title:plain(x.pblancNm,300),period:plain(x.reqstBeginEndDe),
       area:plain(x.pldirSportRealmLclasCodeNm),org:plain(x.jrsdInsttNm),
-      target:plain(parts[1] || x.trgetNm),support:plain(parts[2],230),tags:plain(x.hashtags)};
+      target:target.slice(0,1400),support:support.slice(0,720),tags:plain(x.hashtags),
+      rule,apply:application(x.rceptEngnHmpgUrl),method:plain(x.reqstMthPapersCn,110),
+      created:plain(x.creatPnttm,20),partial:parts.length!==3||target.length>1400||support.length>720};
   });
   if(new Set(rows.map(x=>x.id)).size!==total || rows.length!==total) throw Error();
   return {updated:new Date().toISOString(),rows};
