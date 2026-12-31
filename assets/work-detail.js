@@ -30,7 +30,9 @@
       box.textContent='목록에서 다른 영상을 선택해 주세요.';
     }
     if(!/^[\w-]{11}$/.test(videoId)){unavailable();return;}
+    var videos=[];
     function findVideo(j){
+      videos=Array.isArray(j?.data?.items)?j.data.items:[];
       return j?.data?.items?.find(function(item){return item.youtubeId===videoId;});
     }
     var staticClips={"AoTlfqULUxw": ["캠핑 웨건", true], "UxoGXknf4Wg": ["펫샴푸", true], "HjIeEHl8vAU": ["피자 만들기", true], "M5vJxDMDc1k": ["떡볶이와 분식", false], "rOBABGHPd2k": ["함밥스테이크", true], "Iz1VYCEEB_U": ["스테비아 핫초코", true], "osyn1wTWmIU": ["바질토마토 수제청", true], "DC-fjyGSZbg": ["도마위에서 레몬슬라이스하기", false], "nObBrVBZW88": ["한우 안심 영상 생성", false], "lXD_3Lk_Xgw": ["캠핑에서 닭갈비 술안주", false], "dhqQt91mq98": ["사진한장으로 만든 애니메이션 같은 AI 영상", false], "xyuouYOTRUc": ["사진한장으로 만든 AI영상(유기그리들에 고기 굽기)", false], "U0RsWT7Kank": ["사진 한장으로 만드는 AI 영상(깊은물 소금)", false]};
@@ -66,6 +68,39 @@
       status.textContent='';
       quote.href='quote.html?'+new URLSearchParams({service:'shoot',video:videoId,sample:Array.from(name).slice(0,100).join('')});
       quote.hidden=false;
+      var ul=$('wdMore'),seen=new Set([videoId]);
+      var others=videos.concat(Object.keys(staticClips).map(function(id){
+        return {youtubeId:id,title:staticClips[id][0],cat:staticClips[id][1]?'reels':'video'};
+      })).filter(function(x){
+        if(!x||!/^[\w-]{11}$/.test(x.youtubeId||'')||seen.has(x.youtubeId))return false;
+        seen.add(x.youtubeId);return true;
+      }).sort(function(a,b){return Number(b.cat===it.cat)-Number(a.cat===it.cat);});
+      if(!ul||!others.length)return;
+      $('wdMoreTitle').textContent='다른 영상 보기';
+      $('wdMoreLink').href='portfolio.html#video';
+      $('wdMoreLink').textContent='영상 전체 보기 →';
+      var next=document.createElement('button'),offset=0;
+      next.type='button';next.className='btn btn-dark';next.textContent='영상 더 보기';
+      next.style.cssText='margin:30px auto 0;display:flex';
+      ul.after(next);
+      function appendVideos(){
+        var batch=others.slice(offset,offset+8);
+        batch.forEach(function(x){
+          var li=document.createElement('li'),a=document.createElement('a'),img=document.createElement('img'),label=document.createElement('span');
+          a.href='work.html?video='+x.youtubeId;
+          img.loading='lazy';img.alt='';img.width=480;img.height=270;
+          img.style.cssText='aspect-ratio:16/9;object-fit:cover;background:#eee';
+          img.src='https://i.ytimg.com/vi/'+x.youtubeId+'/hqdefault.jpg';
+          label.textContent=x.title||'영상 보기';
+          label.style.overflowWrap='anywhere';
+          a.append(img,label);li.appendChild(a);ul.appendChild(li);
+        });
+        if(offset)ul.children[offset].firstElementChild.focus({preventScroll:true});
+        offset+=batch.length;
+        if(offset>=others.length)next.remove();
+      }
+      next.onclick=appendVideos;appendVideos();
+      ul.closest('section').hidden=false;
     }).catch(unavailable);
     return;
   }
