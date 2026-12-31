@@ -61,11 +61,15 @@ let member=false;
 function account(signedIn,name){
  member=signedIn;
  const head=dialog.querySelector('.ai-panel-head');
- head.style.cssText='gap:6px;padding:8px 10px;white-space:nowrap';
+ head.style.cssText='gap:2px;padding:4px 8px;white-space:nowrap';
  head.querySelector('strong').style.fontSize='clamp(13px,4vw,16px)';
  const external=head.querySelector(':scope > a');
  external.textContent='↗';external.setAttribute('aria-label','AI 기획 새 창');external.title='새 창';
- external.style.cssText='font-size:17px;padding:6px';
+ head.querySelector('strong').style.flexShrink='0';
+ external.style.cssText='font-size:17px;padding:0';
+ for(const control of [external,head.querySelector('button')]){
+  Object.assign(control.style,{display:'inline-flex',alignItems:'center',justifyContent:'center',flex:'0 0 44px',height:'44px'});
+ }
  head.querySelector('.panel-account')?.remove();
  const group=document.createElement('div');group.className='panel-account';
  group.style.cssText='display:flex;align-items:center;gap:3px';
