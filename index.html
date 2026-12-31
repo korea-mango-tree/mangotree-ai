@@ -250,5 +250,19 @@
 <script src="assets/interactions.js" defer></script>
 <script src="assets/ai-planning-panel.js" defer></script>
 <script src="assets/site-search.js" defer></script>
-</body>
+<script>
+(async()=>{
+ if(!['mangotree.co.kr','www.mangotree.co.kr'].includes(location.hostname))return;
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ try{
+  const r=await fetch('/ai/grant-profile.php?summary=1',{cache:'no-store'});
+  if(!r.ok)return;
+  const state=await r.json();if(!state.signedIn)return;
+  const nav=document.querySelector('nav[aria-label="회원 메뉴"]');
+  if(nav)nav.innerHTML='<a href="grants.html#matcher">내 지원사업</a><a href="/bbs/logout.php?url=%2Fai%2F">로그아웃</a>';
+  const a=document.querySelector('#grant-search a[href="grants.html#matcher"]');
+  if(a)a.textContent=state.hasProfile?'내 맞춤 지원사업 →':'기업정보 등록 →';
+ }catch{}
+})();
+</script></body>
 </html>

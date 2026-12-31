@@ -13,16 +13,21 @@ nav{display:flex;gap:5px;padding:5px;border-radius:14px;background:#edf3ef;max-w
 nav a[aria-current]{background:#123e36;color:white}iframe{border:0;width:100%;display:block;min-height:300px}footer{flex-wrap:wrap;font-size:14px}#loading{text-align:center;color:#37685c;padding:14px}
 iframe.waiting{opacity:0;height:320px;pointer-events:none}
 @media(max-width:600px){main{margin:18px auto}header>div{font-size:14px}}
+#kakaoJoin{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:445px;margin:18px auto;padding:17px 10px;background:#fee500;color:#191919;border:0;border-radius:14px;font-size:17px;font-weight:750;cursor:pointer}
+#kakaoJoin:disabled{opacity:.6}#kakaoJoin:focus-visible{outline:3px solid #07665a;outline-offset:4px}
+#joinHelp{max-width:420px;margin:18px auto;text-align:center;color:#45625b;font-size:15px}
 </style></head>
 <body><header><div><a href="./"><img src="assets/logo.svg" alt="망고트리 AI+"></a><a href="grants.html">정부지원사업 →</a></div></header>
 <main><h1>회원 서비스</h1><nav aria-label="회원 메뉴"><a href="member.html?mode=login">로그인</a><a href="member.html?mode=join">회원가입</a></nav>
-<div id="loading" role="status">회원 화면을 준비하고 있습니다.</div>
+<button type="button" id="kakaoJoin" disabled><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6 2 1 5.9 1 10.7c0 3.1 2 5.7 5.3 7.3l-1.1 4.1c-.1.5.2.7.6.4l4.9-3.2H12c6.1 0 11-3.8 11-8.6S18.1 2 12 2Z"/></svg><span>카카오로 시작하기</span></button>
+<p id="joinHelp">카카오 계정으로 간편하게 가입하세요.<br>가입 시 기업을 등록하면 로그인할 때마다 맞춤 지원사업을 확인할 수 있습니다.</p>
+<div id="loading"  role="status">회원 화면을 준비하고 있습니다.</div>
 <iframe title="회원 서비스 양식" class="waiting"></iframe>
 </main><footer><a href="./">← 망고트리 홈</a><a href="diagnosis.html">무료 AI 진단 →</a><span>© MANGOTREE AI+</span></footer>
 <script>
 (()=>{
  const params=new URLSearchParams(location.search),join=params.get('mode')==='join';
- const target=params.get('from')==='grants'?'/ai/grants.html':'/ai/';
+ const target='/ai/grants.html';
  if(location.hostname!=='mangotree.co.kr'&&location.hostname!=='www.mangotree.co.kr'){
    location.replace('https://mangotree.co.kr/ai/member.html?mode='+(join?'join':'login')+(target.endsWith('html')?'&from=grants':''));return;
  }
@@ -31,7 +36,35 @@ iframe.waiting{opacity:0;height:320px;pointer-events:none}
  if(target.endsWith('html'))tabs.forEach(a=>a.href+='&from=grants');
  tabs[join?1:0].setAttribute('aria-current','page');
  title.textContent=join?'회원가입':'로그인';document.title=title.textContent+' | 망고트리 AI+';
- document.querySelector('main').classList.toggle('login',!join);
+ document.querySelector('main').classList.add('login');
+ document.getElementById('joinHelp').hidden=!join;
+ document.querySelector('#kakaoJoin span').textContent=join?'카카오로 회원가입':'카카오로 로그인';
+ const kakao=document.getElementById('kakaoJoin');
+ const mobileURL='/bbs/login.php?provider=kakao&url=%2Fai%2Fgrants.html';
+ const desktopURL='/plugin/social/popup.php?provider=kakao&url=%2Fai%2Fgrants.html';
+ let popup=null;
+ kakao.onclick=()=>{
+   if(popup===null)return;
+   if(!popup){location.assign(mobileURL);return}
+   const w=window.open(desktopURL,'mtKakao','popup=yes,width=520,height=750,resizable=yes,scrollbars=yes');
+   if(!w){loading.hidden=false;loading.textContent='카카오 인증 창을 열 수 없습니다. 팝업을 허용한 뒤 다시 눌러주세요.'}
+ };
+ async function session(){
+   try{
+     const r=await fetch('/ai/grant-profile.php',{cache:'no-store'});
+     if(!r.ok)throw Error();
+     const state=await r.json();
+     if(state.signedIn){location.replace('/ai/grants.html#matcher');return}
+     popup=state.popup;kakao.disabled=false;
+     if(join)loading.hidden=true;
+   }catch{
+     loading.hidden=false;loading.textContent='인증 화면을 불러오지 못했습니다. ';
+     const retry=document.createElement('button');retry.textContent='다시 시도';retry.onclick=session;loading.append(retry);
+   }
+ }
+ session();
+ if(join){frame.hidden=true;frame.remove();return}
+
  let observer;
  frame.addEventListener('load',()=>{
    if(frame.src==='about:blank')return;
@@ -68,11 +101,14 @@ iframe.waiting{opacity:0;height:320px;pointer-events:none}
        const helper=doc.createElement('script');helper.src='/ai/assets/signup-company.js';doc.head.append(helper);
      }
    }
-   if(form.name==='flogin')form.target='_parent';
+   if(form.name==='flogin'){
+     form.target='_parent';
+     root.querySelectorAll('a[href*="provider=kakao"]').forEach(a=>a.remove());
+   }
    function resize(){frame.style.height=Math.ceil(root.getBoundingClientRect().height+48)+'px'}
    observer=new ResizeObserver(resize);observer.observe(root);resize();
    frame.classList.remove('waiting');loading.hidden=true;
  });
- frame.src=join?'/bbs/register.php':'/bbs/login.php?url='+encodeURIComponent(target);
+ frame.src='/bbs/login.php?url='+encodeURIComponent(target);
 })();
 </script></body></html>

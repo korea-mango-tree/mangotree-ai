@@ -28,7 +28,7 @@
 <section style="scroll-margin-top:100px" id="matcher" aria-label="기업별 지원사업 찾기">
 <b>기업별 맞춤 검색</b>
 <h2>우리 회사가 신청할 수 있는 사업은?</h2>
-<form id="lookup" class="controls">
+<div id="memberInfo" role="status"></div><form id="lookup" class="controls">
 <input id="company" aria-label="기업명 또는 사업자등록번호" placeholder="기업명 또는 사업자등록번호 10자리" maxlength="50" autocomplete="off" required>
 <button id="find">기업 조회</button></form>
 <small>조회 시 입력한 상호·번호는 기업정보 제공처로 전송될 수 있습니다. 아래 추가 답변은 이 화면에서만 사용합니다.</small>
@@ -45,7 +45,7 @@
 <label>연매출 (억원)<input id="sales" min="0" step="any" type="number" placeholder="선택 입력"></label>
 <label>세부 업종·제품<input id="products" maxlength="80" placeholder="예: 웹개발, AI"></label>
 </div>
-<div id="facts"></div>
+<div id="facts"></div><div class="controls" id="profileActions"></div>
 <div class="controls"><select id="bucket" aria-label="매칭 결과 구분"><option value="likely">접수 기간 중 · 조건 일치 후보</option><option value="review">추가 확인 필요</option><option value="soon">접수 예정</option><option value="exclude">조건 불일치·마감</option></select>
 <select id="recent" aria-label="신규 공고"><option value="">전체 등록일</option><option value="1">오늘 등록</option><option value="7">최근 7일</option></select></div>
 <div id="automatic" aria-live="polite"></div>
@@ -213,7 +213,12 @@
    add(area,'b',counts.join(' · '));
    add(area,'p','기업마당 공개 요약과 입력값을 대조한 결과입니다. 별첨의 제외 조건과 실제 접수 여부는 원문에서 확인하세요.');
    const rows=groups[el('bucket').value].sort((a,b)=>b.score-a.score||String(b.x.created).localeCompare(String(a.x.created)));
-   if(!rows.length)add(area,'p','이 구분에 해당하는 공고가 없습니다. 다른 구분이나 등록일을 선택하세요.');
+   if(!rows.length){
+     add(area,'p','이 구분에 해당하는 공고가 없습니다.');
+     if(groups.review.length&&el('bucket').value!=='review'){
+       add(area,'button','추가 확인이 필요한 공고 보기').onclick=()=>{el('bucket').value='review';autoMatch()};
+     }
+   }
    for(const {x,yes,need,no} of rows.slice(0,matchLimit)){
      const card=add(area,'article','');
      add(card,'b',[x.area,x.org,x.created?.slice(0,10)===today()?'오늘 등록':''].filter(Boolean).join(' · '));
@@ -264,6 +269,7 @@
    autoMatch();
    const box=el('matches');box.replaceChildren();
    if(profile.hidden)return;
+   if(!data && el('refresh').disabled)return;
    if(!healthy){add(box,'p','실시간 공고를 확인할 수 없어 매칭을 중지했습니다. 전체 공고에서 새로고침해 주세요.');return}
    const rules=eligibleRules();
    const found=rules.filter(([code,,,,,,local])=>region.value&&(!local||region.value==='강원')&&el('confirmCompany').checked&&el('first'+code).checked&&el('second'+code).checked);
@@ -275,7 +281,70 @@
      card.querySelectorAll('a').forEach(a=>a.remove());extraLinks(card,x);
    }
  }
+ let sessionState=null,activeCompany=null;
+ const localHost=['mangotree.co.kr','www.mangotree.co.kr'].includes(location.hostname);
+ const memberInfo=el('memberInfo'),saveBox=el('profileActions');
+ function accountLinks(){
+   if(!sessionState?.signedIn)return;
+   for(const nav of document.querySelectorAll('nav[aria-label="회원 메뉴"]')){
+     nav.replaceChildren();
+     add(nav,'a','내 지원사업').href='#matcher';
+     add(nav,'a','로그아웃').href='/bbs/logout.php?url=%2Fai%2F';
+   }
+ }
+ function readCompany(){
+   return Object.assign({name:activeCompany.name,masked:activeCompany.masked||'',status:activeCompany.status||''},
+     Object.fromEntries(profileIds.map(k=>[k,el(k).value.trim()])));
+ }
+ function paintAccount(){
+   saveBox.replaceChildren();
+   if(!sessionState?.signedIn)return;
+   const save=add(saveBox,'button','내 기업정보 저장');save.type='button';
+   const msg=add(saveBox,'small','맞춤 추천을 위해 위 기업정보를 내 계정에 저장합니다. 저장한 정보는 언제든 삭제할 수 있습니다.');
+   async function update(clear){
+     if(clear&&!confirm('저장한 기업정보를 삭제할까요?'))return;
+     if(!clear&&(!activeCompany||!region.value||!el('industry').value||!el('confirmCompany').checked||profile.querySelector('input:invalid'))){
+       msg.textContent='시·도와 주 업종을 선택하고 영업 상태와 입력값을 확인하세요.';return;
+     }
+     saveBox.querySelectorAll('button').forEach(b=>b.disabled=true);
+     try{
+       const r=await fetch('/ai/grant-profile.php',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-MT-Token':sessionState.token},body:JSON.stringify(clear?{action:'clear'}:{profile:readCompany()})});
+       if(!r.ok)throw Error();
+       sessionState.profile=(await r.json()).profile;
+       if(clear){company.value='';clearCompany();memberInfo.textContent='저장된 기업정보를 삭제했습니다.';return}
+       memberInfo.textContent='내 기업정보를 저장했습니다. 다음 로그인부터 자동으로 불러옵니다.';msg.textContent='저장 완료';
+       paintAccount();
+     }catch{msg.textContent='저장하지 못했습니다. 로그인 상태와 입력값을 확인해 주세요.'}
+     finally{saveBox.querySelectorAll('button').forEach(b=>b.disabled=false)}
+   }
+   save.onclick=()=>update(false);
+   if(sessionState.profile)add(saveBox,'button','저장 정보 삭제').onclick=()=>update(true);
+ }
+ async function restore(){
+   if(!localHost)return;
+   const before=serial;
+   try{
+     const res=await fetch('/ai/grant-profile.php',{cache:'no-store'});
+     if(!res.ok)throw Error();
+     sessionState=await res.json();
+     if(!sessionState.signedIn){
+       add(memberInfo,'a','카카오로 가입하고 맞춤 결과 저장').href='member.html?mode=join&from=grants';
+       add(memberInfo,'a','로그인').href='member.html?mode=login&from=grants';return;
+     }
+     accountLinks();
+     const c=sessionState.profile;
+     memberInfo.textContent=location.search.includes('save=retry')?'가입을 완료했습니다. 기업정보는 다시 저장해 주세요.':c?'저장된 기업정보로 자동 분석합니다. 현재 정보와 다르면 수정 후 저장하세요.':'로그인되었습니다. 기업을 선택하고 정보를 저장해 주세요.';
+     if(before!==serial||!c||company.value){paintAccount();return}
+     company.value=c.name;selectCompany({...c,source:'내 계정에 저장한 기업'});
+     for(const key of profileIds)el(key).value=c[key]||'';
+     el('confirmCompany').checked=true;
+     ready();
+   }catch{memberInfo.textContent='계정 정보를 불러오지 못했습니다. 기업 검색은 계속 사용할 수 있습니다.'}
+ }
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+
  function selectCompany(c){
+   activeCompany=c;paintAccount();
    profile.hidden=true;choices.replaceChildren();
    if(/휴업|폐업/.test(c.status||'')){notice.textContent='휴업·폐업 상태로 조회되어 매칭하지 않습니다.';return}
    profile.hidden=false;el('selected').textContent=c.name;
@@ -405,6 +474,6 @@
  q.oninput=field.onchange=period.onchange=reset;
  el('clear').onclick=()=>{q.value=field.value=period.value='';reset()};
  el('refresh').onclick=load;el('more').onclick=()=>{limit+=12;render()};
- load();showGrant();setInterval(()=>{if(!document.hidden)load()},300000);
+ restore();load();showGrant();setInterval(()=>{if(!document.hidden)load()},300000);
 })();
 </script><script defer src="assets/site.js"></script></body></html>
