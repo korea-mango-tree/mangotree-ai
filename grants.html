@@ -28,7 +28,7 @@
 #main #matcher.saved-view #profile>:is(#selected,.biz-grid,#facts,#profileActions){display:none!important}
 #main #matcher.saved-view #memberInfo{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#5a554c}
 #main #matcher.saved-view #memberInfo button{font-size:14px;min-height:40px;padding:6px 12px}
-</style><link rel="stylesheet" href="assets/grants-ui.css?v=43"><body><header id="header"><div class="wrap-lg nav"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><ul class="nav-links" id="navLinks"><li><a href="products.html">AI 컨설팅</a></li><li><a href="modules.html">AI 모듈</a></li><li><a href="platforms.html">플랫폼</a></li><li><a href="usecase.html">활용사례</a></li><li><a href="portfolio.html">포트폴리오</a></li><li><a href="pricing.html">요금제</a></li><li><a href="quote.html">견적문의</a></li><li class="nav-cta-m"><a href="diagnosis.html">무료 AI 진단 시작</a></li></ul><div class="nav-act"><a class="nav-ai" href="https://page-writer-six.vercel.app/" target="_blank" rel="noopener noreferrer">AI 기획<span class="sr-only"> (새 창에서 열림)</span><span class="nav-ai-ic" aria-hidden="true">↗</span></a><a href="diagnosis.html" class="nav-cta">무료 AI 진단 →</a><button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button></div></div></header><main id="main"><div id="grantList"><b>기업마당  /  정부 지원사업</b><h1>지원사업 찾기</h1>
+</style><link rel="stylesheet" href="assets/grants-ui.css?v=46"><body><header id="header"><div class="wrap-lg nav"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><ul class="nav-links" id="navLinks"><li><a href="products.html">AI 컨설팅</a></li><li><a href="modules.html">AI 모듈</a></li><li><a href="platforms.html">플랫폼</a></li><li><a href="usecase.html">활용사례</a></li><li><a href="portfolio.html">포트폴리오</a></li><li><a href="pricing.html">요금제</a></li><li><a href="quote.html">견적문의</a></li><li class="nav-cta-m"><a href="diagnosis.html">무료 AI 진단 시작</a></li></ul><div class="nav-act"><a class="nav-ai" href="https://page-writer-six.vercel.app/" target="_blank" rel="noopener noreferrer">AI 기획<span class="sr-only"> (새 창에서 열림)</span><span class="nav-ai-ic" aria-hidden="true">↗</span></a><a href="diagnosis.html" class="nav-cta">무료 AI 진단 →</a><button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button></div></div></header><main id="main"><div id="grantList"><b>기업마당  /  정부 지원사업</b><h1>지원사업 찾기</h1>
 <section style="scroll-margin-top:100px" id="matcher" aria-label="기업별 지원사업 찾기">
 <b>기업별 맞춤 검색</b>
 <h2>우리 회사가 신청할 수 있는 사업은?</h2>
@@ -132,9 +132,26 @@
    const h=add(card,'h2',''),a=add(h,'a',x.title);
    a.className='grant-title';a.href='#grant='+x.id;
  }
- function extraLinks(card,x){
-   const a=add(card,'a','상세보기 →');a.className='detail-link';a.href='#grant='+x.id;
-   a.setAttribute('aria-label',x.title+' 상세보기');
+ function highlights(parent,x){
+   const panel=add(parent,'div','');panel.className='grant-facts';
+   const money=add(panel,'div',''),date=add(panel,'div','');
+   const quote=(x.rule?.amount||'').trim().split(' ※')[0].replace(/\s+-\s*$/,'');
+   add(money,'span',quote?'지원금액·비율 발췌':'지원금액');
+   add(money,'strong',quote||'공고문 확인');
+   const days=(x.period||'').match(/20\d\d-\d\d-\d\d/g)||[];
+   const left=days.length===2?(Date.parse(days[1])-Date.parse(today()))/86400000:NaN;
+   const label=add(date,'span','신청기한');
+   if(left>=0&&left<=14)add(label,'em',left?'D-'+left:'오늘 마감');
+   add(date,'strong',days.length===2?days[1].replaceAll('-','.'):(x.period||'공고문 확인'));
+   if(days.length===2)add(date,'small',days[0].replaceAll('-','.')+' 시작');
+   const actions=add(panel,'div','');actions.className='fact-links';
+   if(parent!==detail){
+     const view=add(actions,'a','상세보기');view.href='#grant='+x.id;view.className='detail-link';
+   }
+   const direct=x.apply&&/^https:\/\//.test(x.apply)&&classify(x.period);
+   const go=add(actions,'a',direct?'신청 사이트 ↗':'공고 원문 ↗');
+   go.href=direct?x.apply:'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId='+x.id;
+   go.target='_blank';go.rel='noopener noreferrer';go.className='go-apply';
  }
  const detail=el('grantDetail'),listing=el('grantList');
  let lastFocus,returnY=0,fromList=false;
@@ -172,12 +189,13 @@
    add(detail,'div',[x.area,x.subarea,classify(x.period)||'접수 마감'].filter(Boolean).join('  /  ')).className='detail-kicker';
    const title=add(detail,'h1',x.title);title.tabIndex=-1;
    add(detail,'div',[x.org,x.agency&&x.agency!==x.org?x.agency:'',x.created?.slice(0,10)].filter(Boolean).join(' · ')).className='detail-meta';
+   highlights(detail,x);
    const grid=add(detail,'div','');grid.className='detail-grid';
    function block(label,value){
      if(!value)return;
      const section=add(grid,'section','');if(value.length>110)section.className='wide';add(section,'h2',label);add(section,'p',value);
    }
-   block('신청 기간',x.period||'공고문 확인');
+   if(!/^20\d\d-\d\d-\d\d ~ 20\d\d-\d\d-\d\d$/.test(x.period))block('접수 안내',x.period);
    const manual=requirements.find(r=>x.id.endsWith(r[0])&&x.revision===r[1]);
    const curatedRow=manual&&curated.get(id);
    if(curatedRow)block('세부 일정 및 지원 한도',[...curatedRow.querySelectorAll('small,strong,p')].map(n=>n.textContent).join('\n'));
@@ -226,13 +244,12 @@
    for(const {x,yes,need,no} of rows.slice(0,matchLimit)){
      const card=add(area,'article','');
      add(card,'b',[x.area,x.org,x.created?.slice(0,10)===today()?'오늘 등록':''].filter(Boolean).join(' · '));
-     grantLink(card,x);add(card,'small','신청 기간  '+(x.period||'원문 확인'));
-     add(card,'strong',x.rule?.amount?'금액·비율 발췌  '+x.rule.amount:'지원액  공고문 확인');
-     if(yes.length)add(card,'p','일치  |  '+yes.join(', '));
-     if(no.length||need.length)add(card,'p','검토  |  '+no.concat(need).join(', '));
-     const more=add(card,'details','');add(more,'summary','신청 대상·지원 내용 보기');
+     grantLink(card,x);highlights(card,x);
+     const more=add(card,'details','');add(more,'summary','매칭 이유 및 지원 내용');
+     if(yes.length)add(more,'p','일치 · '+yes.join(', '));
+     if(no.length||need.length)add(more,'p','검토 · '+no.concat(need).join(', '));
      for(const text of [x.target,x.support,x.method])if(text)add(more,'p',text);
-     extraLinks(card,x);
+
    }
    if(rows.length>matchLimit){
      const more=add(area,'button','8건 더 보기');more.onclick=()=>{matchLimit+=8;autoMatch()};
@@ -282,7 +299,7 @@
    for(const [code] of found){
      const card=curated.get('PBLN_000000000'+code).cloneNode(true);card.hidden=false;box.append(card);
      const x=data.rows.find(row=>row.id.endsWith(code));
-     card.querySelectorAll('a').forEach(a=>a.remove());extraLinks(card,x);
+     card.querySelectorAll('a').forEach(a=>a.remove());highlights(card,x);
    }
  }
  let sessionState=null,activeCompany=null;
@@ -451,16 +468,14 @@
      const card=add(list,'article','');
      add(card,'b',[x.area,x.org,phase].filter(Boolean).join(' · '));
      grantLink(card,x);
-     add(card,'small','신청 기간  '+(x.period||'공고문 확인'));
-     add(card,'p','대상  |  '+short(x.target));
-     add(card,'p','지원 내용  |  '+short(x.support));
+     highlights(card,x);
      const extra=curated.get(x.id);
      if(extra && today()<=extra.dataset.end && requirements.some(r=>x.id.endsWith(r[0])&&x.revision===r[1])){
        const detail=add(card,'details','');
        add(detail,'summary','세부 일정·지원금 확인 (2026. 12. 31. 검토)');
        detail.append(...[...extra.children].slice(2).map(node=>node.cloneNode(true)));
      }
-     extraLinks(card,x);
+
 
    }
    el('count').textContent=count?count.toLocaleString()+'건 중 '+Math.min(limit,count)+'건 표시':'일치하는 공고가 없습니다. 검색 조건을 바꿔보세요.';
