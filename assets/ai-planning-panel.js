@@ -58,7 +58,7 @@ const origin='https://page-writer-six.vercel.app';
 let generation=0, active, ready=false, linked=false;
 const current=id=>dialog?.open&&generation===id;
 let member=false;
-function account(signedIn){
+function account(signedIn,name){
  member=signedIn;
  const head=dialog.querySelector('.ai-panel-head');
  head.style.cssText='gap:6px;padding:8px 10px;white-space:nowrap';
@@ -69,12 +69,13 @@ function account(signedIn){
  head.querySelector('.panel-account')?.remove();
  const group=document.createElement('div');group.className='panel-account';
  group.style.cssText='display:flex;align-items:center;gap:3px';
- const entries=member?[['내 지원사업','grants.html#matcher']]:[['로그인','member.html?mode=login'],['회원가입','member.html?mode=join']];
- for(const [title,path] of entries){
-  const a=document.createElement('a');a.href='/ai/'+path;a.textContent=title;a.target='_blank';a.rel='noopener noreferrer';
-  a.style.cssText='display:inline-flex;align-items:center;min-height:36px;padding:0 7px;border-radius:9px;font-size:12px;font-weight:700;text-decoration:none;'+(title==='로그인'?'color:#191919':'background:#191919;color:white');
-  group.append(a);
- }
+ const label=document.createElement(member?'span':'a');
+ label.textContent=member?(name||'회원'):'로그인';
+ label.title=label.textContent;
+ if(!member){label.href='/ai/member.html?mode=login';label.target='_blank';label.rel='noopener noreferrer';}
+ group.style.minWidth='0';
+ label.style.cssText='display:block;max-width:min(34vw,190px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:34px;padding:0 5px;font-size:13px;font-weight:600;color:#191919;text-decoration:none';
+ group.append(label);
  external.before(group);
 }
 async function company(){
@@ -98,7 +99,7 @@ async function showCompany(){
  box.hidden=true;pending=null;
  const session=await company().catch(()=>null);
  if(!current(id))return;
- account(!!session?.signedIn);
+ account(!!session?.signedIn,session?.profile?.name);
  const profile=session?.profile;
  if(!current(id)||!profile)return;
  active=profile;connect();
