@@ -57,11 +57,31 @@ const origin='https://page-writer-six.vercel.app';
 
 let generation=0, active, ready=false, linked=false;
 const current=id=>dialog?.open&&generation===id;
+let member=false;
+function account(signedIn){
+ member=signedIn;
+ const head=dialog.querySelector('.ai-panel-head');
+ head.style.cssText='gap:6px;padding:8px 10px;white-space:nowrap';
+ head.querySelector('strong').style.fontSize='clamp(13px,4vw,16px)';
+ const external=head.querySelector(':scope > a');
+ external.textContent='↗';external.setAttribute('aria-label','AI 기획 새 창');external.title='새 창';
+ external.style.cssText='font-size:17px;padding:6px';
+ head.querySelector('.panel-account')?.remove();
+ const group=document.createElement('div');group.className='panel-account';
+ group.style.cssText='display:flex;align-items:center;gap:3px';
+ const entries=member?[['내 지원사업','grants.html#matcher']]:[['로그인','member.html?mode=login'],['회원가입','member.html?mode=join']];
+ for(const [title,path] of entries){
+  const a=document.createElement('a');a.href='/ai/'+path;a.textContent=title;a.target='_blank';a.rel='noopener noreferrer';
+  a.style.cssText='display:inline-flex;align-items:center;min-height:36px;padding:0 7px;border-radius:9px;font-size:12px;font-weight:700;text-decoration:none;'+(title==='로그인'?'color:#191919':'background:#191919;color:white');
+  group.append(a);
+ }
+ external.before(group);
+}
 async function company(){
  const res=await fetch('/ai/grant-profile.php',{cache:'no-store',credentials:'same-origin'});
  if(!res.ok)throw Error();
  const {signedIn,profile}=await res.json();
- return signedIn&&profile?.name?profile:null;
+ return {signedIn:!!signedIn,profile:signedIn&&profile?.name?profile:null};
 }
 function connect(){
  if(!dialog?.open||!active||!ready||linked)return;
@@ -76,7 +96,10 @@ async function showCompany(){
  const id=++generation;
  const box=dialog.querySelector('.ai-panel-help');
  box.hidden=true;pending=null;
- const profile=await company().catch(()=>null);
+ const session=await company().catch(()=>null);
+ if(!current(id))return;
+ account(!!session?.signedIn);
+ const profile=session?.profile;
  if(!current(id)||!profile)return;
  active=profile;connect();
  try{
@@ -105,9 +128,12 @@ window.addEventListener('message',e=>{
 });
 async function verify(){
  const id=generation;
- if(!dialog?.open||!active)return;
+ if(!dialog?.open)return;
  const latest=await company().catch(()=>null);
- if(current(id)&&JSON.stringify(latest)!==JSON.stringify(active))close();
+ if(!current(id)||!latest)return;
+ if(linked||active){
+  if(!latest.signedIn||(active&&JSON.stringify(latest.profile)!==JSON.stringify(active)))close();
+ }else if(latest.signedIn!==member||latest.profile)showCompany();
 }
 window.addEventListener('focus',verify);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verify()});
@@ -116,7 +142,7 @@ links.forEach(a=>a.addEventListener('click',e=>{
  e.preventDefault();opener=a;
  if(!dialog){
   ready=linked=false;active=null;
-  create();
+  create();account(false);
   dialog.querySelector('iframe').addEventListener('load',()=>{ready=true;connect()});
   const timer=setInterval(verify,30000);
   dialog.addEventListener('close',()=>{
