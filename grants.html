@@ -46,6 +46,8 @@
 #main #grantList.edit-company #memberInfo{display:flex;justify-content:space-between;align-items:center;margin:12px 0 20px}
 #main #grantList.edit-company #profileActions{border-top:1px solid #ddd;padding-top:18px}
 #main #grantList.edit-company #profileActions small{flex-basis:100%;order:2}
+#main #grantList #matcher .company-heading{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.company-heading svg{width:44px;height:44px;flex:none;border-radius:50%}
 </style><link rel="stylesheet" href="assets/grants-ui.css?v=56"><body><header id="header"><div class="wrap-lg nav"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><ul class="nav-links" id="navLinks"><li><a href="products.html">AI 컨설팅</a></li><li><a href="modules.html">AI 모듈</a></li><li><a href="platforms.html">플랫폼</a></li><li><a href="usecase.html">활용사례</a></li><li><a href="portfolio.html">포트폴리오</a></li><li><a href="pricing.html">요금제</a></li><li><a href="quote.html">견적문의</a></li><li class="nav-cta-m"><a href="diagnosis.html">무료 AI 진단 시작</a></li></ul><div class="nav-act"><a class="nav-ai" href="https://page-writer-six.vercel.app/" target="_blank" rel="noopener noreferrer">AI 기획<span class="sr-only"> (새 창에서 열림)</span><span class="nav-ai-ic" aria-hidden="true">↗</span></a><a href="diagnosis.html" class="nav-cta">무료 AI 진단 →</a><button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button></div></div></header><main id="main"><div id="grantList"><h1>정부지원사업</h1>
 <nav id="grantTabs" aria-label="지원사업 보기"><a href="#matcher">맞춤 추천</a><a href="#results">전체 검색</a><select id="grantSort" aria-label="공고 정렬"><option value="">기본순</option><option value="end">마감 임박순</option><option value="new">최신 등록순</option><option value="old">오래된 등록순</option><option value="start">접수 시작순</option></select></nav>
 <section style="scroll-margin-top:100px" id="matcher" aria-label="기업별 지원사업 찾기">
@@ -517,6 +519,24 @@
    save.onclick=()=>update(false);
    if(sessionState.profile)add(saveBox,'button','저장 정보 삭제').onclick=()=>update(true);
  }
+ const companyArt=new Map();
+ function companyHeading(heading,c){
+   const key=c.name+'|'+(c.masked||'');
+   const palettes=[['#fff1b0','#f4ad25','#c76b28'],['#d9eeff','#70a8dc','#355f98'],['#efe6ff','#a78adc','#69509e'],['#ffe2d8','#f78867','#ad4953'],['#d2f4ed','#63bdb0','#217372']];
+   const drawings=[
+     '<path d="M11 40V19L24 8l13 11v21Z" fill="white"/><path d="M6 21 24 6l18 15-4 4-14-12-14 12Z"/><path d="M20 28h8v12h-8Z"/>',
+     '<rect x="10" y="10" width="22" height="30" rx="3" fill="white"/><path d="M15 16h5v5h-5zm8 0h5v5h-5zm-8 8h5v5h-5zm8 0h5v5h-5zm-5 9h7v7h-7zm14-12h7v19h-7z"/>',
+     '<path d="M10 18h28v21H10z" fill="white"/><path d="M11 12h26l4 9a4.25 4.25 0 0 1-8.5 0 4.25 4.25 0 0 1-8.5 0 4.25 4.25 0 0 1-8.5 0A4.25 4.25 0 0 1 7 21Z"/><path d="M15 28h8v11h-8zm11 0h8v6h-8z"/>'
+   ];
+   if(!companyArt.has(key)){
+     const pick=items=>items[Math.floor(Math.random()*items.length)];
+     const [sky,ground,ink]=pick(palettes);
+     companyArt.set(key,'<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" fill="'+ink+'"><rect width="48" height="48" fill="'+sky+'"/><circle cx="35" cy="11" r="5" fill="'+ground+'"/><path d="M0 34Q25 24 48 34V48H0Z" fill="'+ground+'"/>'+pick(drawings)+'</svg>');
+   }
+   heading.classList.add('company-heading');
+   heading.innerHTML=companyArt.get(key);
+   add(heading,'span',c.name);
+ }
  async function restore(){
    if(!localHost)return;
    const before=serial;
@@ -540,7 +560,7 @@
      const fold=()=>{
        matcher.classList.add('saved-view');
        const title=matcher.querySelector(':scope > h2');
-       title.textContent=c.name;
+       companyHeading(title,c);
        if(new URLSearchParams(location.search).get('profile')==='1'){
          const card=add(memberInfo,'div','');
          card.style.cssText='width:100%;padding:16px;background:#f7f7f5;border-radius:14px;overflow-wrap:anywhere';
@@ -574,7 +594,7 @@
    activeCompany=c;paintAccount();
    profile.hidden=true;choices.replaceChildren();
    if(/휴업|폐업/.test(c.status||'')){notice.textContent='휴업·폐업 상태로 조회되어 매칭하지 않습니다.';return}
-   profile.hidden=false;el('selected').textContent=c.name;
+   profile.hidden=false;companyHeading(el('selected'),c);
    notice.textContent=[c.source,c.masked,c.status,c.address,c.category].filter(Boolean).join(' · ');
    for(const k of profileIds)el(k).value='';
    matchLimit=8;el('bucket').value='likely';el('recent').value='';
