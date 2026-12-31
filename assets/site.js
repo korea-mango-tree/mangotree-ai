@@ -95,10 +95,26 @@
   if(!bar||bar.querySelector('.mt-account'))return;
   var links=document.createElement('div'),style=document.createElement('style');
   links.className='mt-account';
+  document.querySelectorAll('.sub-quick .wrap').forEach(function(row){
+    var last=row.querySelector('a[href="quote.html"]'),sep=row.querySelector('.sub-quick-sep');
+    if(!last||!sep)return;
+    [['usecase.html','활용사례'],['pricing.html','요금제']].forEach(function(item){
+      if(row.querySelector('a[href="'+item[0]+'"]'))return;
+      var a=document.createElement('a');
+      a.href=item[0];a.textContent=item[1];
+      if(a.pathname===location.pathname)a.setAttribute('aria-current','page');
+      last.before(a,sep.cloneNode(true));
+    });
+  });
   var strip=document.createElement('div');
   strip.className='mt-account-strip';
   links.classList.add('wrap-lg');
   style.textContent=`
+  @media(max-width:560px){
+    .sub-quick .wrap{gap:0;padding:6px 8px;font-size:14px}
+    .sub-quick .wrap a{flex:1;justify-content:center;white-space:nowrap;padding:0}
+    .sub-quick .sub-quick-sep{font-size:11px}
+  }
   #header .mt-account-strip{background:#f7f7f7;box-shadow:inset 0 -1px #eee}
   #header .mt-account{display:flex;justify-content:flex-end;align-items:center;height:26px}
   #header .mt-account a{display:inline-flex;align-items:center;height:26px;font-size:12px;font-weight:600;color:#494949;white-space:nowrap}
