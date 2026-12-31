@@ -63,7 +63,7 @@ function account(signedIn){
  const head=dialog.querySelector('.ai-panel-head');
  head.style.cssText='gap:6px;padding:8px 10px;white-space:nowrap';
  head.querySelector('strong').style.fontSize='clamp(13px,4vw,16px)';
- const external=head.querySelector('a');
+ const external=head.querySelector(':scope > a');
  external.textContent='↗';external.setAttribute('aria-label','AI 기획 새 창');external.title='새 창';
  external.style.cssText='font-size:17px;padding:6px';
  head.querySelector('.panel-account')?.remove();
