@@ -135,14 +135,16 @@
  function highlights(parent,x){
    const panel=add(parent,'div','');panel.className='grant-facts';
    const money=add(panel,'div',''),date=add(panel,'div','');
+   const info=x.evidence;
    const quote=(x.rule?.amount||'').trim().split(' ※')[0].replace(/\s+-\s*$/,'');
-   add(money,'span',quote?'지원금액·비율 발췌':'지원금액');
-   add(money,'strong',quote||'공고문 확인');
+   add(money,'span',info?.label||(quote?'지원금액·비율 발췌':'지원금액'));
+   add(money,'strong',info?.amount||quote||'공고문 확인');
+   if(info)add(money,'small','첨부 공고문 기준');
    const days=(x.period||'').match(/20\d\d-\d\d-\d\d/g)||[];
    const left=days.length===2?(Date.parse(days[1])-Date.parse(today()))/86400000:NaN;
    const label=add(date,'span','신청기한');
    if(left>=0&&left<=14)add(label,'em',left?'D-'+left:'오늘 마감');
-   add(date,'strong',days.length===2?days[1].replaceAll('-','.'):(x.period||'공고문 확인'));
+   add(date,'strong',info?.end||(days.length===2?days[1].replaceAll('-','.'):(x.period||'공고문 확인')));
    if(days.length===2)add(date,'small',days[0].replaceAll('-','.')+' 시작');
    const actions=add(panel,'div','');actions.className='fact-links';
    if(parent!==detail){
@@ -199,6 +201,7 @@
    const manual=requirements.find(r=>x.id.endsWith(r[0])&&x.revision===r[1]);
    const curatedRow=manual&&curated.get(id);
    if(curatedRow)block('세부 일정 및 지원 한도',[...curatedRow.querySelectorAll('small,strong,p')].map(n=>n.textContent).join('\n'));
+   if(x.evidence)block('첨부 근거',x.evidence.source);
    block('사업 개요',x.overview);
    block('신청 대상',x.target||'세부 공고문 확인');
    block('지원 내용 및 금액',x.support||'공고문에서 지원 규모를 확인하세요.');
@@ -489,6 +492,11 @@
      const r=await fetch('https://mangotree-ai.vercel.app/api/bizinfo',{credentials:'omit',signal:AbortSignal.timeout(24000)});
      if(!r.ok)throw Error();
      const next=await r.json();
+     const evidence=await fetch('assets/grant-evidence.json',{cache:'no-cache',signal:AbortSignal.timeout(3000)}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+     for(const item of next.rows){
+       const fact=evidence[item.id];
+       if(fact&&item.revision&&item.revision===fact.revision)item.evidence=fact;
+     }
      if(!Array.isArray(next.rows)||!next.rows.length)throw Error();
      const selected=field.value;
      field.length=1;
