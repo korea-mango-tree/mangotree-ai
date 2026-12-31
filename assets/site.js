@@ -95,29 +95,32 @@
   if(!bar||bar.querySelector('.mt-account'))return;
   var links=document.createElement('div'),style=document.createElement('style');
   links.className='mt-account';
+  var strip=document.createElement('div');
+  strip.className='mt-account-strip';
+  links.classList.add('wrap-lg');
   style.textContent=`
-  #header .mt-account{display:flex;align-items:center;gap:8px;margin-left:4px}
-  #header .mt-account a{display:flex;align-items:center;justify-content:center;min-height:32px;font-size:12px;font-weight:600;white-space:nowrap;color:#494949}
+  #header .mt-account-strip{background:#f7f7f7;box-shadow:inset 0 -1px #eee}
+  #header .mt-account{display:flex;justify-content:flex-end;align-items:center;height:26px}
+  #header .mt-account a{display:inline-flex;align-items:center;height:26px;font-size:12px;font-weight:600;color:#494949;white-space:nowrap}
+  #header .mt-account a+a:before{content:"";height:10px;width:1px;background:#ccc;margin:0 10px}
   #header .mt-account a:hover{text-decoration:underline}
-  @media(max-width:1250px){
-    #header .mt-account{flex-direction:column;gap:0;margin:0}
-    #header .mt-account a{font-size:11px;min-height:26px}
-  }
-  @media(min-width:961px) and (max-width:1320px){
+  #header .nav{height:50px}
+  #header .nav-ai,#header .nav-cta{min-height:36px;padding-block:0}
+  @media(min-width:961px) and (max-width:1150px){
     #header .nav,#header .nav-links{gap:12px}
     #header .nav-links a{font-size:14px}
     #header .nav-act>a{padding-inline:10px;font-size:14px}
   }
   @media(max-width:480px){
-    #header .nav{gap:4px;padding-inline:12px}
-    #header .nav-act{gap:6px}
+    #header .nav,#header .mt-account{padding-inline:16px;gap:0}
+    #header .nav-act{gap:5px}
     #header .nav-ai{padding-inline:7px}
-    #header .logo img{height:auto;width:min(29vw,128px)}
+    #header .logo img{height:auto;width:min(31vw,128px)}
   }
-  @media(max-width:389px){#header .logo .plus{display:none}}
   `;
   document.head.appendChild(style);
-  bar.insertBefore(links,bar.querySelector('#burger'));
+  strip.appendChild(links);
+  document.getElementById('header').prepend(strip);
   function render(member){
     links.innerHTML=member?'<a href="grants.html#matcher">내 지원사업</a><a href="/bbs/logout.php?url=%2Fai%2F">로그아웃</a>':'<a href="member.html?mode=login">로그인</a><a href="member.html?mode=join">회원가입</a>';
   }
