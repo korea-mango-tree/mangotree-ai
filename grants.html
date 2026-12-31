@@ -24,6 +24,10 @@
 #main .biz-grid input,#main .biz-grid select{display:block;background:white;border:1px solid #99958d;padding:10px;margin:4px 0;width:100%;box-sizing:border-box;font-weight:400}
 #manualChecks,#automatic{margin-top:20px}#matcher summary{cursor:pointer;font-weight:bold;padding:12px 0}
 #main .controls select{max-width:100%}
+#main #matcher.saved-view>:is(b,#lookup,small,#notice,#choices),
+#main #matcher.saved-view #profile>:is(#selected,.biz-grid,#facts,#profileActions){display:none!important}
+#main #matcher.saved-view #memberInfo{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#5a554c}
+#main #matcher.saved-view #memberInfo button{font-size:14px;min-height:40px;padding:6px 12px}
 </style><link rel="stylesheet" href="assets/grants-ui.css?v=43"><body><header id="header"><div class="wrap-lg nav"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><ul class="nav-links" id="navLinks"><li><a href="products.html">AI 컨설팅</a></li><li><a href="modules.html">AI 모듈</a></li><li><a href="platforms.html">플랫폼</a></li><li><a href="usecase.html">활용사례</a></li><li><a href="portfolio.html">포트폴리오</a></li><li><a href="pricing.html">요금제</a></li><li><a href="quote.html">견적문의</a></li><li class="nav-cta-m"><a href="diagnosis.html">무료 AI 진단 시작</a></li></ul><div class="nav-act"><a class="nav-ai" href="https://page-writer-six.vercel.app/" target="_blank" rel="noopener noreferrer">AI 기획<span class="sr-only"> (새 창에서 열림)</span><span class="nav-ai-ic" aria-hidden="true">↗</span></a><a href="diagnosis.html" class="nav-cta">무료 AI 진단 →</a><button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button></div></div></header><main id="main"><div id="grantList"><b>기업마당  /  정부 지원사업</b><h1>지원사업 찾기</h1>
 <section style="scroll-margin-top:100px" id="matcher" aria-label="기업별 지원사업 찾기">
 <b>기업별 맞춤 검색</b>
@@ -333,11 +337,24 @@
      }
      accountLinks();
      const c=sessionState.profile;
-     memberInfo.textContent=location.search.includes('save=retry')?'가입을 완료했습니다. 기업정보는 다시 저장해 주세요.':c?'저장된 기업정보로 자동 분석합니다. 현재 정보와 다르면 수정 후 저장하세요.':'로그인되었습니다. 기업을 선택하고 정보를 저장해 주세요.';
+     memberInfo.textContent=location.search.includes('save=retry')?'기업정보 저장 실패 · 다시 저장해 주세요.':c?'':'기업을 선택하면 맞춤 지원사업을 찾을 수 있습니다.';
      if(before!==serial||!c||company.value){paintAccount();return}
      company.value=c.name;selectCompany({...c,source:'내 계정에 저장한 기업'});
      for(const key of profileIds)el(key).value=c[key]||'';
      el('confirmCompany').checked=true;
+     const matcher=el('matcher');
+     const edit=add(memberInfo,'button','기업정보 수정');edit.type='button';
+     const fold=()=>{
+       matcher.classList.add('saved-view');
+       const title=matcher.querySelector(':scope > h2');
+       title.textContent=c.name+' 맞춤 지원사업';
+       memberInfo.prepend(document.createTextNode([c.region,c.industry,c.size].filter(Boolean).join(' · ')+' '));
+       edit.onclick=()=>{
+         matcher.classList.remove('saved-view');title.textContent='우리 회사가 신청할 수 있는 사업은?';
+         memberInfo.replaceChildren();company.focus();
+       };
+     };
+     fold();
      ready();
    }catch{memberInfo.textContent='계정 정보를 불러오지 못했습니다. 기업 검색은 계속 사용할 수 있습니다.'}
  }
