@@ -133,7 +133,10 @@
     .mt-header-space{height:12px}
   }
   #header .nav-ai,#header .nav-cta{min-height:36px;padding-block:0}
-  @media(min-width:961px) and (max-width:1150px){
+  @media(min-width:961px){
+    #header .nav-act :is(.nav-ai,.nav-cta){box-sizing:border-box;width:clamp(112px,10vw,138px);height:44px;min-height:44px;justify-content:center;padding:0;white-space:nowrap;line-height:1.2}
+  }
+  @media(min-width:961px) and (max-width:1190px){
     #header .nav,#header .nav-links{gap:12px}
     #header .nav-links a{font-size:14px}
     #header .nav-act>a{padding-inline:10px;font-size:14px}
