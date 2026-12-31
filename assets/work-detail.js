@@ -24,8 +24,10 @@
     return;
   }
 
+  var sampleQuery=itId?'it_id='+itId:'bo='+bo+'&wr='+wr;
+  if($('wdQuote'))$('wdQuote').href='quote.html?'+sampleQuery;
   function safe(v) { try { var u = new URL(String(v), location.href); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch (e) { return ''; } }
-  function siteUrl(v) { var s = String(v || '').trim(); if (!s) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = /^[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(s) ? 'http://' + s : ''; return safe(s); }
+  function siteUrl(v) { var s = String(v || '').trim(); if (!s) return ''; if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = /^[a-z0-9-]+(\.[a-z0-9-]+)+/i.test(s) ? 'http://' + s : ''; return /^https?:\/\//i.test(s)?safe(s):''; }
   function clean(t) { return String(t || '').replace(/^\s*\[[A-Za-z]*\d+\]\s*/, '').replace(/\s*(상세페이지|홈페이지)\s*제작\s*$/, '').trim(); }
   function key(l) { try { var u = new URL(l); return u.searchParams.get('it_id') || (u.searchParams.get('bo_table') + ':' + u.searchParams.get('wr_id')); } catch (e) { return ''; } }
   function tallOf(l) { var id = (/[?&]it_id=(\d+)/.exec(l || '') || [])[1]; return id && window.MT_TALL && window.MT_TALL[id] ? 'assets/portfolio/tall/' + id + '.webp' : ''; }
@@ -71,12 +73,19 @@
       cat.textContent = catName || 'WORK';
       document.title = name + (catName ? ' · ' + catName : '') + ' | MANGOTREE AI+';
       var sv = { detail: 'detail', shoot: 'shoot', home: 'home', print: 'print' }[c];
-      if (sv && $('wdQuote')) $('wdQuote').href = 'quote.html?service=' + sv;
+      if ($('wdQuote')) $('wdQuote').href = 'quote.html?' + (sv?'service='+sv+'&':'')+sampleQuery+'&sample='+encodeURIComponent(Array.from(name).slice(0,100).join(''));
       if (c) { catLink.textContent = catName; catLink.href = 'portfolio.html#' + c; $('wdMoreLink').href = 'portfolio.html#' + c; }
       thumb = safe(it.thumb);
       if (waitMeta) showFallback();
       var s = siteUrl(it.homepage_link);
-      if (s) { site.href = s; site.hidden = false; site.setAttribute('aria-label', name + ' 사이트 방문하기 (새 창)'); }
+      if (s && /^https?:\/\/[^/]+/i.test(s) && !new URL(s).username && !new URL(s).password) {
+        var holder=document.createElement('div');
+        holder.style.cssText='display:flex;gap:8px 14px;flex-wrap:wrap;align-items:baseline;margin-top:18px;font-size:16px';
+        var label=document.createElement('strong');label.textContent=/쇼핑몰|스토어|smartstore/i.test(name+' '+s)?'쇼핑몰':'웹사이트';
+        site.className='wd-url';site.href=s;site.target='_blank';site.rel='noopener noreferrer';site.hidden=false;
+        site.textContent=s+' ↗';site.style.cssText='text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere;color:#333;min-width:0';
+        site.setAttribute('aria-label',name+' '+s+' 새 창에서 열기');holder.append(label,site);title.after(holder);
+      }
       // 같은 분야 다른 작업물 4개
       var more = items.filter(function (x) { return x.cat === c && key(x.link) !== me && window.mtDetailUrl && window.mtDetailUrl(x.link); }).slice(0, 4);
       var ul = $('wdMore');
