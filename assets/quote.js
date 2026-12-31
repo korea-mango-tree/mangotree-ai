@@ -110,8 +110,32 @@
     var x = form.elements[name]; return x ? x.value.trim() : '';
   }
   // 답이 있는 항목만 모은다. [{title, rows:[[질문, 답]]}]
+  var params=new URLSearchParams(location.search);
+  var item=params.get('it_id'),board=params.get('bo'),post=params.get('wr');
+  var query=/^\d{1,20}$/.test(item||'')?'it_id='+item:/^[\w-]{1,60}$/.test(board||'')&&/^\d{1,20}$/.test(post||'')?'bo='+board+'&wr='+post:'';
+  var sample=query?{title:(params.get('sample')||'').replace(/[<>\r\n]/g,' ').trim().slice(0,100)||'선택한 작업물',url:new URL('work.html?'+query,location.href).href}:null;
+  if(sample){
+    var card=el('div');card.style.cssText='display:flex;align-items:center;gap:12px;padding:14px;margin:12px 0 20px;border-radius:14px;background:#f5f0e6;flex-wrap:wrap';
+    var ref=el('a','',sample.title+' ↗');ref.href=sample.url;ref.target='_blank';ref.rel='noopener noreferrer';
+    ref.style.cssText='font-weight:700;flex:1;min-width:110px;overflow-wrap:anywhere;text-decoration:underline';
+    var remove=el('button','','삭제');remove.type='button';remove.setAttribute('aria-label','참고 작업물 삭제');
+    remove.style.cssText='border:none;background:white;padding:9px 12px;border-radius:8px;cursor:pointer';
+    remove.onclick=function(){
+      sample=null;card.remove();updateCount();
+      ['sample','it_id','bo','wr'].forEach(function(k){params.delete(k)});
+      history.replaceState(history.state,'',location.pathname+'?'+params+location.hash);
+    };
+    card.append(el('span','','참고 작업물'),ref,remove);svcBox.before(card);
+    try{
+      var list=JSON.parse(sessionStorage.getItem('mt_pf_api')).data.items;
+      var match=list.find(function(v){var u=new URL(v.link,location.href).searchParams;return query.startsWith('it_id=')?u.get('it_id')===item:u.get('bo_table')===board&&u.get('wr_id')===post});
+      if(match&&match.thumb&&/^https?:$/.test(new URL(match.thumb,location.href).protocol)){
+        var thumb=el('img');thumb.alt='';thumb.style.cssText='width:60px;height:60px;object-fit:cover;object-position:top;border-radius:8px';thumb.onerror=function(){thumb.remove()};thumb.src=match.thumb;card.prepend(thumb);
+      }
+    }catch(ignore){}
+  }
   function answers() {
-    var out = [];
+    var out = sample?[{title:'참고 작업물',rows:[['샘플명',sample.title],['상세 링크',sample.url]]}]:[];
     chosen().forEach(function (s) {
       var rows = [];
       s.q.forEach(function (f) { var v = valueOf(s.id + '|' + f.k, f); if (v) rows.push([f.k, v]); });

@@ -12,7 +12,7 @@ module.exports=async(req,res)=>{
   const s=await r.text();
   if(req.query.format==='file'){
    const files=[];
-   for(const tag of s.match(/<a\s+[^>]{1,4096}href="\/cmm\/fms\/fileDown\.do\?[^>]+>/gi)||[]){
+   for(const tag of s.match(/<a\s+[^>]{0,4096}href="\/cmm\/fms\/fileDown\.do\?[^>]+>/gi)||[]){
     const path=tag.match(/href="([^"]+)"/)?.[1].replaceAll('&amp;','&');
     const title=tag.match(/title="첨부파일 (.+?\.(?:pdf|hwpx?|png|jpe?g)) 다운로드"/i)?.[1];
     if(!title||!/^\/cmm\/fms\/fileDown\.do\?atchFileId=FILE_\d+&fileSn=\d+&downloadToken=[\w.%=-]+$/.test(path))continue;
@@ -49,4 +49,5 @@ module.exports=async(req,res)=>{
   return res.json({viewer});
  }catch{return res.status(502).end()}
 };
+
 
