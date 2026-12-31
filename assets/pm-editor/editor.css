@@ -30,7 +30,7 @@
 .pme .secs small{display:block;font-size:12px;color:var(--muted);margin-bottom:12px}
 .pme .sec-list{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:6px}
 .pme .sec-item{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:500;background:#fff;transition:all .3s}
-.pme .sec-item i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted-2);background:var(--border-2);border-radius:4px;padding:1px 4px}
+.pme .sec-item i{font-style:normal;font-size:12px;font-weight:700;color:#475569;background:var(--border-2);border-radius:4px;padding:1px 4px}
 .pme .sec-item .grip{color:#cbd5e1;font-size:12px;letter-spacing:-2px}
 .pme .sec-item .del{margin-left:auto;color:#f87171;font-size:12px}
 .pme .sec-item.new{border-color:var(--primary);background:#eff6ff;box-shadow:0 0 0 3px rgba(32,102,255,.12)}
@@ -105,7 +105,7 @@
 .pme .pbar2{height:6px;border-radius:6px;background:var(--border-2);overflow:hidden;margin-top:12px}
 .pme .pbar2 i{display:block;height:100%;width:0;background:var(--grad);transition:width 1.2s ease}
 .pme .stat{margin-top:8px;font-size:12px;font-weight:700;color:var(--muted)}
-.pme .stat.ok{color:#16a34a}
+.pme .stat.ok{color:#15803d}
 .pme .ta{border:1px solid var(--border);border-radius:10px;padding:12px 12px;font-size:12px;line-height:1.6;color:#334155;min-height:84px}
 .pme .sbox{display:flex;align-items:center;gap:8px;border:1.5px solid var(--primary);border-radius:10px;padding:8px 12px;font-size:12px;box-shadow:0 0 0 3px rgba(32,102,255,.1)}
 .pme .sbox svg{color:var(--primary);flex:none}

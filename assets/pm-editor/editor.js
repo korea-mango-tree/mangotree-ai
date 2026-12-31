@@ -41,7 +41,7 @@ const WORKS={0:{"t": "우리농원 10년 숙성 된장", "c": "식품", "src": "
 
   /* ---------- 이미지 ---------- */
   const IMGS=[FEAT.src,WORKS[8].src,WORKS[7].src,WORKS[2].src,WORKS[9].src,WORKS[0].src];
-  $('#imgGrid').innerHTML=IMGS.map((s,i)=>`<button data-i="${i}"><img src="${s}" alt=""></button>`).join('');
+  $('#imgGrid').innerHTML=IMGS.map((s,i)=>`<button type="button" data-i="${i}" aria-label="업로드한 이미지 ${i+1}"><img src="${s}" alt=""></button>`).join('');
   $$('#imgGrid button').forEach(b=>b.onclick=()=>{ pick('#imgGrid button',b); scrollTo340(150);
     lays.innerHTML=`<div class="lay ilay" style="${P(0,196,340,234)}"><img src="${IMGS[+b.dataset.i]}" alt=""></div><div class="lay frame" style="${P(1,196,338,234)}"><i></i><b>이미지 교체됨</b></div>`; toast('선택한 이미지로 교체했어요'); });
   function enterImg(){ resetPage(); scrollTo340(150); $$('#imgGrid button').forEach(x=>x.classList.remove('on'));
@@ -72,7 +72,7 @@ const WORKS={0:{"t": "우리농원 10년 숙성 된장", "c": "식품", "src": "
 
   /* ---------- 이미지 검색 ---------- */
   const SR=[[WORKS[3].src,'50% 70%'],[WORKS[0].src,'50% 85%'],[WORKS[8].src,'50% 40%'],[WORKS[16].src,'50% 75%'],[WORKS[9].src,'50% 60%'],[WORKS[6].src,'50% 40%']];
-  $('#srGrid').innerHTML=SR.map((s,i)=>`<button data-i="${i}"><img src="${s[0]}" style="object-position:${s[1]}" alt=""></button>`).join('');
+  $('#srGrid').innerHTML=SR.map((s,i)=>`<button type="button" data-i="${i}" aria-label="검색 결과 이미지 ${i+1}"><img src="${s[0]}" style="object-position:${s[1]}" alt=""></button>`).join('');
   $$('#srGrid button').forEach(b=>b.onclick=()=>{ pick('#srGrid button',b); const s=SR[+b.dataset.i];
     lays.innerHTML=`<div class="lay ilay" style="${P(15,792,148,133)}"><img src="${s[0]}" style="object-position:${s[1]}" alt=""></div><div class="lay frame" style="${P(15,792,148,133)}"><i></i><b>검색 이미지 추가</b></div>`; toast('검색한 이미지를 갤러리에 넣었어요'); });
   $$('#tpSearch .chips2 button').forEach(b=>b.onclick=()=>pick('#tpSearch .chips2 button',b));
