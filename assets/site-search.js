@@ -29,6 +29,7 @@ const data=[
 ['바이브웍스','AI 녹음기 스마트융복합 VIBEWORX 전사 요약 번역','platforms.html#vibeworx'],
 ['활용사례 · Before / After','비포 애프터 도입 전후','usecase.html'],
 ['포트폴리오 · 제작 작업물','갤러리 촬영 디자인 홈페이지 영상','portfolio.html#works'],
+['펜션·캠핑장 예약시스템','펜션 캠핑장 풀빌라 글램핑 카라반 숙박 숙소 객실 사이트 예약시스템 예약 시스템 오늘밤엔 채널매니저','pricing.html#booking'],
 ['앱·플랫폼 개발 사례','개발 앱 플랫폼','portfolio.html#cases'],
 ['요금제 · AI 고용 비용 비교','가격 플랜 월금액 절감 비용','pricing.html'],
 ['무료 AI 진단','추천 업무 진단 테스트','diagnosis.html'],
@@ -56,7 +57,7 @@ function render(){const words=input.value.trim().toLowerCase().split(/\s+/).filt
   list.replaceChildren();
   (words.length?found:data.filter((_,i)=>[0,9,10,15,16,17].includes(i))).forEach(d=>list.append(item(d[0],d[1],d[2])));
   // 게시물은 작업물 상세 페이지(work.html)로 연결한다(망고트리 글이 아니면 원본을 새 창으로)
-  foundPosts.forEach(p=>{const d=detailUrl(p.link);list.append(item(p.title,p.cat+' 작업물 · '+(d?'상세 보기':/(^|\.)(youtube\.com|youtu\.be)$/.test((()=>{try{return new URL(p.link).hostname;}catch(e){return '';}})())?'유튜브에서 재생 (새 창)':'망고트리 원본 게시물 (새 창)'),d||p.link,d?null:()=>{},'포트폴리오'));});
+  foundPosts.forEach(p=>{const d=detailUrl(p.link);list.append(item(p.title,p.cat+' 작업물 · '+(d?'상세 보기':'망고트리 원본 게시물 (새 창)'),d||p.link,d?null:()=>{},'포트폴리오'));});
   const n=found.length+foundPosts.length;
   status.textContent=!words.length?'자주 찾는 서비스':n?n+'개의 검색 결과'+(postsState==='loading'?' · 포트폴리오 게시물 불러오는 중…':''):(postsState==='loading'?'포트폴리오 게시물을 불러오는 중입니다…':'검색 결과가 없습니다. 다른 키워드로 검색하거나 AI 기획을 이용해 주세요.');}
 function open(e){opener=e.currentTarget;loadPosts();render();dialog.showModal();input.focus();}

@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="assets/company-footer.css">
 <link rel="stylesheet" href="assets/site-search.css">
 <link rel="stylesheet" href="assets/development-cases.css">
-<style>@media(max-width:500px){#home-types:not([hidden]){display:grid;grid-template-columns:repeat(2,1fr);gap:4px}#home-types .pf-tab{padding:0 3px}}</style>
+<style>#works:not(:has([data-f="stay"][aria-pressed="true"])) .booking-quick{display:none}@media(max-width:500px){#home-types:not([hidden]){display:grid;grid-template-columns:repeat(2,1fr);gap:4px}#home-types .pf-tab{padding:0 3px}}</style>
 </head>
 <body class="sub portfolio-page">
 <a class="skip-link" href="#main">본문 바로가기</a>
@@ -89,6 +89,7 @@
       <div id="home-types" role="group" aria-label="홈페이지 분류" hidden><button type="button" class="pf-tab" data-f="home" aria-pressed="false">홈페이지 전체</button><button type="button" class="pf-tab" data-f="corporate" aria-pressed="false">기업홈페이지</button><button type="button" class="pf-tab" data-f="shop" aria-pressed="false">쇼핑몰</button><button type="button" class="pf-tab" data-f="stay" aria-pressed="false">펜션·숙박</button></div>
       <div id="video-types" role="group" aria-label="영상 분류" hidden><button type="button" class="pf-tab" data-f="video" aria-pressed="false">영상 전체</button><button type="button" class="pf-tab" data-f="reels" aria-pressed="false">쇼츠</button><button type="button" class="pf-tab" data-f="product" aria-pressed="false">제품</button><button type="button" class="pf-tab" data-f="lodging" aria-pressed="false">숙박</button></div>
     </div>
+    <div class="booking-quick" style="margin:0 0 20px"><a class="x-link" href="pricing.html#booking">펜션·캠핑장 예약시스템 알아보기 →</a></div>
     <ul class="x-works"><li class="x-work pf-card" data-cat="detail"><figure><img src="assets/inline/e72b17c1ab85.jpg" alt="몽트비어 리얼 효모샴푸 — 상세페이지 작업물" width="340" height="460" loading="lazy"><figcaption><span class="x-wcat">상세페이지</span><span class="x-wname">몽트비어 리얼 효모샴푸</span></figcaption></figure></li>
 <li class="x-work pf-card" data-cat="shoot"><figure><img src="assets/inline/9f0474b0e986.jpg" alt="감성 푸드 촬영 — 제품촬영 작업물" width="340" height="460" loading="lazy"><figcaption><span class="x-wcat">제품촬영</span><span class="x-wname">감성 푸드 촬영</span></figcaption></figure></li>
 <li class="x-work pf-card" data-cat="home"><figure><img src="assets/inline/ee9852d745fa.jpg" alt="오뱅식당 쇼핑몰 — 홈페이지 작업물" width="340" height="460" loading="lazy"><figcaption><span class="x-wcat">홈페이지</span><span class="x-wname">오뱅식당 쇼핑몰</span></figcaption></figure></li>
