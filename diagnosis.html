@@ -396,40 +396,42 @@ function render(){
 /* S02 기본정보 */
 function chip(name,type,val,label,checked){return '<label class="dx-chip"><input type="'+type+'" name="'+name+'" value="'+esc(val)+'"'+(checked?' checked':'')+'><span>'+esc(label)+'</span></label>';}
 function autoTag(k){return S.info.auto&&S.info.auto.indexOf(k)>-1?'<span class="dx-auto">추천</span>':'';}
-// AI-written industry guidance selected locally. No company details sent to a model.
-var briefByIndustry={
-  "식품": "상세페이지에 원재료·원산지·유통기한·인증 정보가 명확히 표시되고 구매 후기가 관리되는지 점검하세요.",
-  "화장품": "전성분·사용법 안내와 효능 표현이 화장품 광고 규정에 맞는지, 사용 후기 콘텐츠가 충분한지 점검하세요.",
-  "생활용품": "제품 사용 장면 이미지와 규격·소재 정보가 충분한지, 가격 비교 검색에서 노출되는지 점검하세요.",
-  "제조": "기업 홈페이지에 제품 사양·인증·납품 문의 경로가 갖춰져 B2B 검색 유입을 받을 수 있는지 점검하세요.",
-  "관광": "지도·포털의 장소 정보와 운영 시간, 예약 링크가 최신 상태인지와 외국어 안내 여부를 점검하세요.",
-  "숙박": "예약 플랫폼과 자사 채널의 객실 사진·요금·환불 규정이 일치하고 후기에 답변하고 있는지 점검하세요.",
-  "외식": "지도 플랫폼의 메뉴·가격·영업시간이 정확한지와 최근 리뷰 및 사진 관리 상태를 점검하세요.",
-  "유통": "판매 채널별 상품 정보와 재고·가격이 일관되는지, 검색 키워드와 상품명이 최적화됐는지 점검하세요.",
-  "서비스": "서비스 범위·가격·상담 신청 절차가 한눈에 보이는지와 지역 검색 노출, 고객 후기를 점검하세요.",
-  "IT": "제품 소개 페이지에서 핵심 기능·요금·도입 사례가 명확한지와 체험·문의 전환 경로를 점검하세요.",
-  "기타": "검색 시 공식 채널이 먼저 노출되는지와 연락처·핵심 제공 가치가 첫 화면에서 확인되는지 점검하세요."
-};
-function updateBrief(fd){
-  var box=$('#dxBrief');if(!box)return;
-  var industry=fd.industry[0];
-  var focus=has(fd,'visit')?'예약·방문':has(fd,'sale')?'온라인 구매':has(fd,'b2b')?'거래처 문의':has(fd,'brand')?'브랜드 소개':has(fd,'ops')?'운영 효율':'';
-  box.querySelector('small').textContent=[fd.industry.join(' · '),focus].filter(Boolean).join('  /  ');
-  var key=JSON.stringify([fd.industry,focus]);
-  if(box.dataset.key===key)return;
-  box.dataset.key=key;
-  box.querySelector('p').textContent=industry?briefByIndustry[industry]||briefByIndustry['기타']:'업종을 선택하면 먼저 점검할 내용을 알려드려요.';
-  if(industry&&window.LanguageModel)refineBrief(box,key);
+function companyLocation(c){
+  var address=String(c.address||'').trim().replace(/^\(?\d{5}\)?\s*/,'');
+  var parts=address.split(/\s+/);
+  var province=parts[0].replace(/특별자치도$|특별자치시$|특별시$|광역시$/,'');
+  var known=/^(서울|인천|경기|강원|충북|충남|대전|대구|세종|광주|전북|전남|부산|울산|경북|경남|제주|경기도|충청남도|충청북도|전라남도|전라북도|경상남도|경상북도|강원도|제주도)$/.test(province);
+  var area=known?[province]:[c.region||''];
+  for(var part of parts.slice(known?1:0,3)){
+    if(!/^[가-힣]{1,8}[시군구]$/.test(part))break;
+    area.push(part);
+  }
+  if(!area[1]&&c.district)area.push(c.district);
+  return area.filter(Boolean).join(' ');
 }
-async function refineBrief(box,key){
+function updateBrief(){
+  var box=$('#dxBrief'),m=S.info.meta;
+  if(!box||!m)return;
+  var locationName=companyLocation(m),size=m.size||(m.sme===true?'중소기업':'');
+  var facts=[locationName&&locationName+' 소재',m.category&&'주업종은 '+m.category,size].filter(Boolean);
+  var summary=m.name+' — ';
+  if(locationName)summary+=locationName+'에 위치한 '+(size||'기업')+'입니다. ';
+  else if(size)summary+=size+'입니다. ';
+  if(m.category)summary+='주업종은 '+m.category+'입니다. ';
+  if(m.status)summary+='사업 상태는 ‘'+m.status+'’로 확인됩니다.';
+  if(!facts.length&&!m.status)summary+='요약할 기업정보가 부족합니다.';
+  box.querySelector('p').textContent=summary;
+  if(facts.length>1&&window.LanguageModel)refineBrief(box,facts);
+}
+async function refineBrief(box,facts){
   var model;
   try{
     var options={expectedOutputs:[{type:'text',languages:['ko']}]};
     if(await window.LanguageModel.availability(options)!=='available'||!box.isConnected)return;
     model=await window.LanguageModel.create(options);
-    var result=(await model.prompt('업종과 진단 목적 '+key+'에 맞춰 온라인 마케팅 점검 방법을 한국어 100자 이내로 한 문장 제안해 주세요. 회사 실적이나 현황을 추측하지 마세요. 제목과 마크다운 없이 제안만 작성하세요.')).trim();
-    if(box.isConnected&&box.dataset.key===key&&result.length<=130&&/[가-힣]/.test(result))box.querySelector('p').textContent=result;
-  }catch(e){/* Keep the industry guidance. */}finally{if(model)model.destroy();}
+    var result=(await model.prompt('기업 정보를 한 문장으로 정리하세요. 반드시 제공한 항목만 사용하고 추측이나 조언은 하지 마세요. '+JSON.stringify(facts))).trim();
+    if(box.isConnected&&result.length<120&&facts.every(f=>result.includes(f.replace(/^주업종은 | 소재$/g,'')))&&!/추천|점검|하세요|경쟁력/.test(result))box.querySelector('p').textContent=result;
+  }catch{}finally{if(model)model.destroy();}
 }
 function renderInfo(){
   var I=S.info,saved=S._resume;
@@ -439,7 +441,7 @@ function renderInfo(){
   var M=I.meta;
   if(M){
     var fields=[['사업자번호',M.bizno],['사업 상태',M.status],['소재지',M.address],['주업종',M.category],['기업 규모',M.size||(M.sme===true?'중소기업':'')],['설립일',M.established],['직원 수',M.employees!=null?M.employees+'명':'']];
-    h='<section class="dx-cocard" style="display:block;color:var(--ink);overflow-wrap:anywhere"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>'+esc(M.name)+'</b><button type="button" id="dxReSearch">다른 기업 찾기</button></div><dl style="display:grid;grid-template-columns:76px 1fr;gap:6px;font-size:14px;margin:12px 0 0">'+fields.filter(function(a){return a[1];}).map(function(a){return '<dt style="color:var(--gray)">'+a[0]+'</dt><dd style="margin:0">'+esc(String(a[1]))+'</dd>';}).join('')+'</dl></section><aside id="dxBrief" style="margin:-10px 0 18px;padding:14px 16px;border-radius:14px;background:#fff9dc;color:#232323;font-size:14px;line-height:1.6"><strong>AI 기업 브리핑</strong> <small style="display:inline-block;color:#685418"></small><p style="margin:5px 0 0" aria-live="polite"></p></aside>'+h;
+    h='<section class="dx-cocard" style="display:block;color:var(--ink);overflow-wrap:anywhere"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>'+esc(M.name)+'</b><button type="button" id="dxReSearch">다른 기업 찾기</button></div><dl style="display:grid;grid-template-columns:76px 1fr;gap:6px;font-size:14px;margin:12px 0 0">'+fields.filter(function(a){return a[1];}).map(function(a){return '<dt style="color:var(--gray)">'+a[0]+'</dt><dd style="margin:0">'+esc(String(a[1]))+'</dd>';}).join('')+'</dl></section><aside id="dxBrief" style="margin:-10px 0 18px;padding:14px 16px;border-radius:14px;background:#fff9dc;color:#232323;font-size:14px;line-height:1.6"><strong>AI 기업 요약</strong> <small style="display:inline-block;color:#685418"></small><p style="margin:5px 0 0" aria-live="polite"></p></aside>'+h;
   }
   if(I.auto&&I.auto.length)h+='<p class="dx-lead" style="font-size:14px;margin-bottom:16px">기업정보로 추천한 항목은 눌러서 변경할 수 있어요.</p>';
   h+='<form id="dxInfo" novalidate>';
@@ -453,10 +455,11 @@ function renderInfo(){
   h+='</form>';
   body.innerHTML=h;
   setNav('<button type="button" class="btn btn-line" id="dxCancel">닫기</button><button type="button" class="btn btn-primary" id="dxNext">상세 설문 시작 →</button>');
+  updateBrief();
   var rs=$('#dxReSearch');if(rs)rs.addEventListener('click',function(){closePanel();focusSearch();});
   var form=$('#dxInfo');
   function sync(){
-    var fd=readInfo(form);updateBrief(fd);
+    var fd=readInfo(form);
     $('#f-detailNeed').style.display=detailAsked(fd)?'':'none';
     return fd;
   }
@@ -791,7 +794,16 @@ function runSearch(q){
     rows.forEach(function(c){
       var li=document.createElement('li'),b=document.createElement('button');
       b.type='button';b.className='dx-co'+(c.manual?' manual':'');b.dataset.co=c.manual?'manual':'lookup';
-      b.textContent=c.manual?'입력한 이름으로 진단하기':[c.name,c.masked,c.address,c.status].filter(Boolean).join(' · ');
+      if(c.manual)b.textContent='입력한 이름으로 진단하기';
+      else{
+        var row=document.createElement('span'),name=document.createElement('b'),place=document.createElement('span'),meta=document.createElement('small');
+        row.className='t';name.textContent=c.name;
+        name.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere';
+        place.textContent=companyLocation(c)||'지역 미확인';
+        place.style.cssText='font-size:13px;padding:3px 8px;background:#fff3b5;color:#42380d;border-radius:7px;white-space:normal';
+        meta.textContent=[c.masked,c.status].filter(Boolean).join(' · ');
+        name.append(place);row.append(name,meta);b.append(row);
+      }
       b.onclick=function(){
         if(seq!==searchSeq)return;
         queryInput.value=c.name;
