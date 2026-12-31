@@ -16,10 +16,11 @@
 
   var BUDGET = ['상담 후 결정', '100만원 미만', '100만~300만원', '300만~500만원', '500만~1,000만원', '1,000만원 이상'];
   var SERVICES = [
-    { id: 'shoot', name: '제품 촬영', desc: '제품·연출·모델 사진, 영상', q: [
-      { k: '촬영 종류', t: 'chips', o: ['제품 단독(누끼)', '연출 컷', '모델 컷', '영상'] },
-      { k: '제품 수량', t: 'text', ph: '예: 5종' },
-      { k: '희망 컷 수', t: 'text', ph: '예: 제품당 10컷' },
+    { id: 'shoot', name: '촬영/영상', desc: '제품·공간·행사 사진, 홍보 영상, 출장촬영', q: [
+      { k: '출장촬영 지역', t: 'text', ph: '예: 강원 춘천시, 서울 강남구' },
+      { k: '촬영 종류', t: 'chips', o: ['제품 단독(누끼)', '연출 컷', '모델 컷', '공간·시설', '행사', '홍보 영상', '숏폼', '기타 영상'] },
+      { k: '촬영 대상', t: 'text', ph: '예: 객실 3개, 행사 현장, 제품 5종' },
+      { k: '희망 분량', t: 'text', ph: '예: 사진 10컷, 영상 1분' },
       { k: '연출 방향', t: 'text', ph: '예: 밝은 자연광, 소품 활용' } ] },
     { id: 'detail', name: '상세페이지', desc: '상품 상세페이지 기획·디자인', q: [
       { k: '상품 수', t: 'text', ph: '예: 3개' },
@@ -91,6 +92,15 @@
     var txt = el('span', 'q-svc-txt'); txt.appendChild(el('b', '', s.name)); txt.appendChild(el('small', '', s.desc));
     lab.appendChild(inp); lab.appendChild(txt); svcBox.appendChild(lab);
   });
+  var shoot = svcBox.querySelector('[value="shoot"]');
+  var tripBox = el('div', '');
+  tripBox.style.marginTop = '12px';
+  var tripLabel = el('label', 'q-svc'), trip = el('input');
+  trip.type='checkbox';trip.name='externalShoot';trip.value='yes';
+  var desc=el('span','q-svc-txt');
+  desc.appendChild(el('b','','외부 출장촬영이 필요해요'));
+  desc.appendChild(el('small','','다음 단계에서 촬영 지역을 입력해 주세요.'));
+  tripLabel.append(trip,desc);tripBox.appendChild(tripLabel);svcBox.after(tripBox);
   // 2단계: 분야별 질문 묶음(선택한 것만 보임)
   var detBox = app.querySelector('[data-q-details]');
   var blocks = {};
@@ -103,11 +113,20 @@
   var comBox = app.querySelector('[data-q-common]');
   COMMON.forEach(function (f) { comBox.appendChild(field('common', f)); });
 
+  var area=form.elements['shoot|출장촬영 지역'];
+  function needsTrip(){return shoot.checked && trip.checked;}
+  function syncTrip(){
+    tripBox.hidden=!shoot.checked;
+    area.disabled=!needsTrip();
+    area.parentElement.style.display=needsTrip()?'':'none';
+    area.parentElement.querySelector('span').textContent='출장촬영 지역 (필수) · 시·도와 시·군·구';
+    area.setAttribute('aria-required',String(needsTrip()));
+  }
   function chosen() { return SERVICES.filter(function (s) { return form.querySelector('input[name="service"][value="' + s.id + '"]').checked; }); }
   function valueOf(name, f) {
     if (f.t === 'chips') return [].map.call(form.querySelectorAll('input[name="' + CSS.escape(name) + '"]:checked'), function (i) { return i.value; }).join(', ');
     if (f.t === 'radio') { var r = form.querySelector('input[name="' + CSS.escape(name) + '"]:checked'); return r ? r.value : ''; }
-    var x = form.elements[name]; return x ? x.value.trim() : '';
+    var x = form.elements[name]; return x && !x.disabled ? x.value.trim() : '';
   }
   // 답이 있는 항목만 모은다. [{title, rows:[[질문, 답]]}]
   var params=new URLSearchParams(location.search);
@@ -176,6 +195,7 @@
   }
   function canGo(n) {
     if (n >= 2 && !chosen().length) return 1;
+    if (n >= 3 && needsTrip() && !area.value.trim()) return 2;
     if (n >= 3 && updateCount() > MAX) return 2;
     return 0;
   }
@@ -201,6 +221,7 @@
     var block = canGo(n);
     if (block) {
       if (block === 1) { msg(1, '맡기고 싶은 일을 하나 이상 골라 주세요.'); if (current !== 1) render(1, true); svcBox.querySelector('input').focus(); }
+      else if(needsTrip()&&!area.value.trim()){if(current!==2)render(2,true);msg(2,'출장촬영 지역을 입력해 주세요.');area.focus();}
       else { msg(2, '문의 내용이 ' + MAX.toLocaleString() + '자를 넘습니다. 답변을 조금 줄여 주세요.'); if (current !== 2) render(2, true); }
       return;
     }
@@ -274,6 +295,7 @@
   form.addEventListener('input', function () { save(); if (current === 2) updateCount(); msg(current, ''); });
   form.addEventListener('change', function (e) {
     save();
+    syncTrip();
     if (e.target.name === 'service') { syncBlocks(); msg(1, ''); }
     if (current === 2) updateCount();
   });
@@ -285,6 +307,7 @@
     var box = form.querySelector('input[name="service"][value="' + (/^[a-z]+$/.test(id) ? id : '_') + '"]');
     if (box) box.checked = true;
   });
+  syncTrip();
   if (pre) save();
 
   // 전송

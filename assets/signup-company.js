@@ -3,6 +3,28 @@
    const form=document.querySelector('form#fregisterform, form[name=fregisterform]');
    if(!form||document.getElementById('mt-company-lookup')||form.querySelector('[name=provider]')?.value.toLowerCase()!=='kakao')return;
    document.body.classList.add('mt-member-ui');
+   const terms=['agree','agree2'].map(key=>form.elements.namedItem(key)).filter(Boolean);
+   const allTerms=form.querySelector('[name=chk_all]');
+   terms.forEach((input,i)=>{
+     input.required=true;
+     const label=input.labels?.[0];
+     if(label)label.textContent=i?'[필수] 개인정보 수집·이용 동의':'[필수] 회원가입 약관 동의';
+     input.addEventListener('change',()=>{if(allTerms)allTerms.checked=terms.every(t=>t.checked);});
+   });
+   if(allTerms){
+     if(allTerms.labels?.[0])allTerms.labels[0].textContent='필수 약관 모두 동의';
+     allTerms.addEventListener('change',()=>terms.forEach(t=>{t.checked=allTerms.checked;}));
+   }
+   if(!form.querySelector('[name=mb_mailling]')){
+     const opt=document.createElement('label');
+     opt.style.cssText='display:flex;align-items:center;gap:9px;padding:12px 8px;margin:8px 0 16px;cursor:pointer;font-size:14px;color:#333;text-align:left';
+     const email=document.createElement('input');
+     email.type='checkbox';email.name='mb_mailling';email.value='1';
+     email.style.cssText='appearance:auto;width:18px;height:18px;flex:none;accent-color:#191919';
+     opt.append(email,'[선택] 망고트리 소식과 혜택 안내 이메일 수신 동의');
+     const block=form.querySelector('.all_agree');
+     if(block)block.after(opt);else form.append(opt);
+   }
    const root=form.closest('#register_member');
    if(root){
      root.style.cssText='max-width:720px;margin:20px auto;padding:12px;box-sizing:border-box;background:white;border-radius:18px';
