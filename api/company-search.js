@@ -434,4 +434,4 @@ async function handler(req, res, deps) {
 }
 
 module.exports = handler;
-module.exports._internal = { normalizeName, detectType, queryName, maskNumbers, maskBizno, parseFsc, parseBizno, merge, score, takeBiznoSlot, memoryUsage, hits, inflight };
+module.exports._internal = { allow, search, publicCompany, normalizeName, detectType, queryName, maskNumbers, maskBizno, parseFsc, parseBizno, merge, score, takeBiznoSlot, memoryUsage, hits, inflight };

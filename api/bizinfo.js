@@ -21,7 +21,7 @@ async function collect(key) {
   const rows = first.concat(...rest).map(x=>{
     if(!/^PBLN_\d+$/.test(x.pblancId)||!x.pblancNm) throw Error();
     const parts=plain(x.bsnsSumryCn,3000).split('☞');
-    return {id:x.pblancId,title:plain(x.pblancNm,300),period:plain(x.reqstBeginEndDe),
+    return {id:x.pblancId,revision:plain(x.updtPnttm,25),title:plain(x.pblancNm,300),period:plain(x.reqstBeginEndDe),
       area:plain(x.pldirSportRealmLclasCodeNm),org:plain(x.jrsdInsttNm),
       target:plain(parts[1] || x.trgetNm),support:plain(parts[2],230),tags:plain(x.hashtags)};
   });
