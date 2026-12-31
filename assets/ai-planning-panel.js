@@ -68,18 +68,17 @@ function connect(){
  const fields=[active.name,active.region,active.industry,active.size].map(v=>String(v||''));
  dialog.querySelector('iframe').contentWindow.postMessage({type:'mtree-company',fields},origin);
 }
-function more(box,label){
- const a=document.createElement('a');a.textContent=label;a.href='/ai/grants.html#matcher';a.target='_blank';a.rel='noopener noreferrer';box.append(a);
+let pending=null;
+function publish(){
+ if(linked&&active&&pending&&dialog?.open)dialog.querySelector('iframe').contentWindow.postMessage(pending,origin);
 }
 async function showCompany(){
  const id=++generation;
  const box=dialog.querySelector('.ai-panel-help');
- box.textContent='AI 기획 상담';
+ box.hidden=true;pending=null;
  const profile=await company().catch(()=>null);
  if(!current(id)||!profile)return;
  active=profile;connect();
- box.style.cssText='padding:10px 14px;max-height:24dvh;overflow:auto;flex:none;background:#f7f7f5;color:#191919;font-size:13px';
- box.textContent='맞춤 지원사업을 찾고 있습니다…';
  try{
   const r=await fetch('https://mangotree-ai.vercel.app/api/bizinfo',{credentials:'omit',signal:AbortSignal.timeout(25000)});
   if(!r.ok)throw Error();
@@ -89,27 +88,19 @@ async function showCompany(){
   const rows=data.rows.filter(x=>/^PBLN_\d+$/.test(x.id)&&classify(x.period)==='접수 기간 중')
     .map(x=>({x,...decide(x,{products:'',staff:'',years:'',sales:'',...profile})}))
     .filter(v=>v.group==='likely').sort((a,b)=>b.score-a.score||a.x.period.slice(-10).localeCompare(b.x.period.slice(-10)));
-  box.textContent='';
-  const header=document.createElement('div');header.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700';
-  header.textContent=rows.length?'맞춤 지원사업 · 일치 후보 '+rows.length+'건':'현재 일치 후보가 없습니다';
-  more(header,rows.length?'전체 보기 ↗':'추가 조건 확인 ↗');box.append(header);
-  for(const {x} of rows.slice(0,3)){
-   const a=document.createElement('a');a.href='/ai/grants.html#grant='+x.id;a.target='_blank';a.rel='noopener noreferrer';
-   a.style.cssText='display:flex;gap:8px;align-items:center;padding:7px 0;text-decoration:none;color:#191919;border-top:1px solid #e2e2e2';
-   const date=document.createElement('b');date.textContent=x.period.slice(-5).replace('-','.')+'까지';date.style.cssText='white-space:nowrap;background:#fee500;border-radius:5px;padding:2px 5px;font-size:12px';
-   const title=document.createElement('span');title.textContent=x.title;title.title=x.title;title.style.cssText='white-space:nowrap;text-overflow:ellipsis;overflow:hidden';
-   a.append(date,title);box.append(a);
-  }
+  pending={type:'mtree-grants',rows:rows.map(({x})=>({id:x.id,title:x.title,date:x.period.slice(-10).replaceAll('-','.')}))};
  }catch{
-  if(current(id)){box.textContent='공고 조회가 지연됩니다. ';more(box,'맞춤 조회 ↗')}
+  if(!current(id))return;
+  pending={type:'mtree-grants',rows:[],failed:true};
  }
+ publish();
 }
 window.addEventListener('message',e=>{
  if(!dialog?.open||e.origin!==origin||e.source!==dialog.querySelector('iframe').contentWindow)return;
  if(e.data?.type==='mtree-ready'){ready=true;connect()}
- if(e.data?.type==='mtree-linked')linked=true;
+ if(e.data?.type==='mtree-linked'){linked=true;publish()}
  if(e.data?.type==='mtree-unlink'){
-   generation++;active=null;dialog.querySelector('.ai-panel-help').textContent='기업 연결이 해제되었습니다.';
+   generation++;active=null;pending=null;
  }
 });
 async function verify(){
