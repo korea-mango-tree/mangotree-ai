@@ -1,33 +1,78 @@
 ;(()=>{
- function mount(){
+ const start=()=>{
    const form=document.querySelector('form#fregisterform, form[name=fregisterform]');
-   if(!form||document.getElementById('mt-company-lookup')||form.querySelector('[name=w]')?.value==='u')return;
+   if(!form||document.getElementById('mt-company-lookup')||form.querySelector('[name=provider]')?.value.toLowerCase()!=='kakao')return;
+   document.body.classList.add('mt-member-ui');
+   const root=form.closest('#register_member');
+   if(root){
+     root.style.cssText='max-width:720px;margin:20px auto;padding:12px;box-sizing:border-box;background:white;border-radius:18px';
+     const title=document.createElement('h1');title.textContent='카카오 회원가입';title.style.cssText='font-size:24px;color:#163f36;margin:12px 0';
+     root.prepend(title);
+   }
+   const style=document.createElement('link');style.rel='stylesheet';style.href='/ai/assets/member-ui.css?v=40';document.head.append(style);
    const box=document.createElement('section');box.id='mt-company-lookup';
-   box.style.cssText='padding:20px;background:#f1f7f4;border-radius:16px;margin:16px 0;line-height:1.6;color:#173d36;text-align:left;box-sizing:border-box';
-   box.innerHTML='<label for="mt-company-name" style="font-weight:bold;font-size:16px">기업명 (선택)</label><div style="display:flex;gap:6px;margin:10px 0"><input id="mt-company-name" maxlength="50" autocomplete="off" placeholder="기업명 또는 사업자번호" style="min-width:0;flex:1;font-size:16px;padding:10px;border:1px solid #8fa8a0;border-radius:8px;background:white;color:#132b30"><button type="button" style="flex:none;background:#123f35;border:0;border-radius:8px;color:white;padding:10px 16px;cursor:pointer">조회</button></div><small>조회 시 상호·번호가 기업정보 제공처에 전송됩니다. 선택한 상호는 회원 정보에 저장되지 않습니다.</small><div role="status"></div>';
-   form.before(box);
-   const q=box.querySelector('input'),out=box.querySelector('[role=status]'),btn=box.querySelector('button');
-   let serial=0;
-   q.oninput=()=>{serial++;out.replaceChildren();btn.disabled=false};
+   box.style.cssText='padding:18px;margin:18px 0;background:#eff7f4;border-radius:14px;color:#173d36;line-height:1.65;text-align:left;box-sizing:border-box';
+   form.prepend(box);
+   const add=(parent,tag,text)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
+   add(box,'strong','맞춤 지원사업 받기 · 선택');
+   add(box,'p','기업명이나 사업자번호로 조회한 뒤 회사를 선택하세요. 입력한 검색어는 기업정보 제공처에 전송됩니다.');
+   const row=add(box,'div','');row.style.cssText='display:flex;gap:6px';
+   const q=add(row,'input','');q.type='search';q.placeholder='기업명 또는 사업자번호';q.setAttribute('aria-label',q.placeholder);q.maxLength=50;q.autocomplete='off';
+   q.style.cssText='min-width:0;flex:1;padding:10px;border-radius:8px;border:1px solid #76918b;font-size:16px';
+   const btn=add(row,'button','조회');btn.type='button';btn.style.cssText='background:#163f36;color:#fff;padding:10px 16px;border:0;border-radius:8px';
+   const out=add(box,'div','');out.setAttribute('role','status');
+   const options=add(box,'div','');options.hidden=true;
+   function select(label,values){
+     const wrap=add(options,'label',label);wrap.style.cssText='display:block;margin:10px 0';
+     const field=add(wrap,'select','');field.style.cssText='margin-left:8px;padding:10px;border-radius:8px;max-width:100%';
+     field.add(new Option('선택',''));for(const v of values.split(' '))field.add(new Option(v,v));return field;
+   }
+   const region=select('사업장 소재지','서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주');
+   const industry=select('주 업종','소프트웨어·AI 식품·농축산 광고·콘텐츠 제조 유통·쇼핑몰 외식·음식점 관광·숙박 바이오·의료 건설 수산 기타');
+   const size=select('기업 규모 (선택)','소상공인 중소기업 중견기업 대기업');
+   const label=add(options,'label','');label.style.cssText='display:block;margin:10px 0';
+   const agree=add(label,'input','');agree.type='checkbox';agree.style.cssText='width:18px;height:18px;vertical-align:middle;appearance:auto';
+   label.append(' 현재 영업 중인 내 기업입니다. 맞춤 추천을 위해 상호·가린 사업자번호·영업 상태·소재지·업종·규모를 계정에 저장합니다. 저장하지 않아도 가입할 수 있습니다.');
+   const token=add(form,'input','');token.type='hidden';token.name='mtg_token';
+   const profile=add(form,'input','');profile.type='hidden';profile.name='mtg_profile';
+   let selected=null,seq=0;
+   const loadToken=async()=>{
+     try{
+       const r=await fetch('/ai/grant-profile.php',{cache:'no-store'});
+       if(!r.ok)throw Error();
+       token.value=(await r.json()).token;
+     }catch{out.textContent='가입 인증을 불러오지 못했습니다. 새로고침해 주세요.'}
+   };
+   loadToken();
+   q.oninput=()=>{seq++;selected=null;out.replaceChildren();options.hidden=true;agree.checked=false;profile.value='';btn.disabled=false};
    q.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();btn.click()}};
    btn.onclick=async()=>{
-     const value=q.value.trim(),ticket=++serial;
-     if(value.length<2||(/^[\d -]+$/.test(value)&&value.replace(/\D/g,'').length!==10)){out.textContent='기업명 2자 이상 또는 사업자번호 10자리를 입력하세요.';return}
+     const query=q.value.trim(),id=++seq;
+     if(query.length<2){out.textContent='두 글자 이상 입력하세요.';return}
      btn.disabled=true;out.textContent='조회 중…';
      try{
-       const r=await fetch('https://mangotree-ai.vercel.app/api/grant-company',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:value}),credentials:'omit',signal:AbortSignal.timeout(14000)});
+       const r=await fetch('https://mangotree-ai.vercel.app/api/grant-company',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query}),credentials:'omit',signal:AbortSignal.timeout(14000)});
        if(!r.ok)throw Error();
-       const {rows}=await r.json();if(ticket!==serial)return;
-       out.textContent=rows.length?'사업자 정보와 일치하는 기업을 선택해주세요.':'조회 결과가 없습니다. 기업명을 직접 입력할 수 있습니다.';
-       for(const row of rows){
-         const b=document.createElement('button');b.type='button';
-         b.style.cssText='display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #c3d9d3;border-radius:10px;background:white;color:#132b30;text-align:left;white-space:normal;cursor:pointer';
-         b.textContent=[row.name,row.masked,row.status].filter(Boolean).join(' · ');
-         b.onclick=()=>{q.value=row.name;out.textContent='기업명이 입력되었습니다.'};out.append(b);
+       const {rows}=await r.json();if(id!==seq)return;
+       out.textContent=rows.length?'사업자등록증과 일치하는 기업을 선택하세요.':'검색된 기업이 없습니다. 가입 후 직접 등록할 수 있습니다.';
+       for(const c of rows){
+         const b=add(out,'button',[c.name,c.masked,c.status].filter(Boolean).join(' · '));b.type='button';
+         b.style.cssText='display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #bad1cc;border-radius:10px;background:white;color:#132b30;text-align:left;white-space:normal';
+         b.disabled=/휴업|폐업/.test(c.status||'');
+         b.onclick=()=>{selected=c;q.value=c.name;options.hidden=false;agree.checked=false;out.textContent='사업장 소재지와 주 업종을 확인하세요.'};
        }
-     }catch{if(ticket===serial)out.textContent='기업 조회에 실패했습니다. 직접 입력하거나 다시 시도하세요.'}
-     finally{if(ticket===serial)btn.disabled=false}
+     }catch{if(id===seq)out.textContent='조회에 실패했습니다. 가입한 뒤 다시 등록할 수 있습니다.'}
+     finally{if(id===seq)btn.disabled=false}
    };
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+   form.addEventListener('submit',e=>{
+     profile.value='';
+     if(!token.value||(agree.checked&&(!selected||!region.value||!industry.value))){
+       e.preventDefault();e.stopImmediatePropagation();
+       out.textContent=token.value?'소재지와 업종을 선택하세요.':'인증 정보를 다시 확인하고 있습니다. 잠시 후 재시도하세요.';
+       box.scrollIntoView();if(!token.value)loadToken();return;
+     }
+     if(agree.checked)profile.value=JSON.stringify({name:selected.name,masked:selected.masked||'',status:selected.status||'',region:region.value,industry:industry.value,size:size.value});
+   },true);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
