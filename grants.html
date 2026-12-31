@@ -136,7 +136,15 @@
    }catch{message='기업 조회에 실패했습니다.'}
    if(current!==serial)return;
    el('find').disabled=false;
-   if(!rows.length&&mango)rows.push(local);
+   if(mango&&numeric&&rows.length&&rows.every(c=>c.name.replace(/주식회사|\(주\)|\s/g,'')!=='망고트리')){
+     notice.textContent='상호 확인 필요 · 홈페이지에는 주식회사 망고트리, 비즈노에는 '+rows[0].name+'로 표시됩니다. 사업자등록증의 현재 상호를 확인하세요. 두 기록을 자동으로 합치지 않습니다.';
+     for(const c of [...rows,local]){
+       const btn=add(choices,'button',c.name+' · '+c.source);
+       btn.onclick=()=>selectCompany(c);
+     }
+     return;
+   }
+   if(mango&&!numeric)rows.unshift(local);
    if(!rows.length){
      notice.textContent=message||'정확히 일치하는 기업이 없습니다.';
      add(choices,'button','기업정보 직접 확인').onclick=()=>selectCompany(manual);return;
@@ -144,7 +152,7 @@
    if(numeric&&rows.length===1){selectCompany(rows[0]);return}
    notice.textContent='해당 기업을 선택하세요. 동명이면 사업자번호로 다시 조회하세요.';
    for(const row of rows){
-     const btn=add(choices,'button',[row.name,row.masked,row.address,row.status].filter(Boolean).join(' · '));
+     const btn=add(choices,'button',[row.name,row.masked,row.address,row.status,row.source].filter(Boolean).join(' · '));
      btn.onclick=()=>selectCompany(row);
    }
  };
