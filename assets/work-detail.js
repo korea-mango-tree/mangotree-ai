@@ -17,6 +17,58 @@
   if (!title || !box) return;
 
   var link = itId ? 'https://mangotree.co.kr/shop/item.php?it_id=' + itId : (bo && wr ? 'https://mangotree.co.kr/bbs/board.php?bo_table=' + bo + '&wr_id=' + wr : '');
+  if(q.has('video')){
+    var videoId=q.get('video');
+    var quote=$('wdQuote');
+    quote.hidden=true;
+    status.textContent='영상을 불러오는 중…';
+    catLink.href='portfolio.html#video';
+    function unavailable(){
+      status.textContent='';
+      title.textContent='영상을 찾을 수 없습니다';
+      catLink.textContent='영상 목록으로';
+      box.textContent='목록에서 다른 영상을 선택해 주세요.';
+    }
+    if(!/^[\w-]{11}$/.test(videoId)){unavailable();return;}
+    function findVideo(j){
+      return j?.data?.items?.find(function(item){return item.youtubeId===videoId;});
+    }
+    var staticClips={"AoTlfqULUxw": ["캠핑 웨건", true], "UxoGXknf4Wg": ["펫샴푸", true], "HjIeEHl8vAU": ["피자 만들기", true], "M5vJxDMDc1k": ["떡볶이와 분식", false], "rOBABGHPd2k": ["함밥스테이크", true], "Iz1VYCEEB_U": ["스테비아 핫초코", true], "osyn1wTWmIU": ["바질토마토 수제청", true], "DC-fjyGSZbg": ["도마위에서 레몬슬라이스하기", false], "nObBrVBZW88": ["한우 안심 영상 생성", false], "lXD_3Lk_Xgw": ["캠핑에서 닭갈비 술안주", false], "dhqQt91mq98": ["사진한장으로 만든 애니메이션 같은 AI 영상", false], "xyuouYOTRUc": ["사진한장으로 만든 AI영상(유기그리들에 고기 굽기)", false], "U0RsWT7Kank": ["사진 한장으로 만드는 AI 영상(깊은물 소금)", false]};
+    var clip=staticClips[videoId];
+    var fallback=clip?{title:clip[0],vertical:clip[1],cat:clip[1]?'reels':'video',catName:clip[1]?'숏폼 영상':'영상'}:null;
+    getList().then(function(j){
+      var found=findVideo(j);
+      if(found||fallback)return found||fallback;
+      return fetch(API,{signal:AbortSignal.timeout(10000)}).then(function(r){return r.json();}).then(findVideo);
+    }).catch(function(){return fallback;}).then(function(it){
+      if(!it){unavailable();return;}
+      var name=String(it.title||'영상 작업물').trim();
+      var vertical=it.vertical===true||it.cat==='reels';
+      var group=['reels','product','lodging'].includes(it.cat)?it.cat:'video';
+      title.textContent=name;
+      document.title=name+' | 망고트리 영상';
+      cat.textContent=it.catName||'영상';
+      catLink.href='portfolio.html#'+group;
+      catLink.textContent=(it.catName||'영상')+' 목록';
+      var frame=document.createElement('iframe');
+      frame.title=name+' 영상 재생';
+      frame.src='https://www.youtube-nocookie.com/embed/'+videoId+'?playsinline=1&rel=0';
+      frame.allow='encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen=true;
+      frame.referrerPolicy='strict-origin-when-cross-origin';
+      frame.style.cssText='display:block;margin:auto;border:0;background:#111;border-radius:16px;width:100%;'+(vertical?'max-width:min(405px,40vh);aspect-ratio:9/16':'max-width:860px;aspect-ratio:16/9');
+      box.appendChild(frame);
+      var source=document.createElement('a');
+      source.textContent='YouTube에서 보기 ↗';source.href='https://www.youtube.com/watch?v='+videoId;
+      source.target='_blank';source.rel='noopener noreferrer';
+      source.style.cssText='justify-self:center;padding:16px;font-size:14px;text-decoration:underline';
+      box.appendChild(source);
+      status.textContent='';
+      quote.href='quote.html?'+new URLSearchParams({service:'shoot',video:videoId,sample:Array.from(name).slice(0,100).join('')});
+      quote.hidden=false;
+    }).catch(unavailable);
+    return;
+  }
   if (!link) {
     title.textContent = '작업물을 찾을 수 없습니다';
     status.textContent = '';
