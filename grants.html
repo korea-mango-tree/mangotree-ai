@@ -36,6 +36,11 @@
 #main #grantList:not(.grant-busy) .grant-loading,
 #main #matcher:has(#profile:not([hidden]))>.grant-loading,
 #main #grantList.grant-busy :is(#count,#automatic,#live,#more,#backup,#manualChecks){display:none!important}
+#main #grantList :is(#live,#automatic)>article.board-row.grant-read{background:#f8f9fa}
+#main #grantList .board-row.grant-read :is(b,.grant-title,.notice-date,.grant-facts strong){color:#69717b}
+#main #grantList .board-row.grant-read .grant-title{font-weight:500}
+#main #grantList .board-row.grant-read .grant-title::before{content:"✓ 읽음";font-size:12px;font-weight:600;display:inline-block;color:#59636e;background:#e9edf1;border-radius:5px;padding:2px 6px;margin-right:7px;vertical-align:2px}
+#main #grantList .board-row.grant-read .grant-title:is(:hover,:focus-visible){color:#161616;text-decoration:underline}
 </style><link rel="stylesheet" href="assets/grants-ui.css?v=56"><body><header id="header"><div class="wrap-lg nav"><span class="logo"><a href="index.html" class="logo-home"><img class="logo-svg" src="assets/logo.svg" width="760" height="118" alt="MANGOTREE"></a><a class="plus" href="recorder.html" aria-label="AI+ 바이브웍스 AI 녹음기">AI+</a></span><ul class="nav-links" id="navLinks"><li><a href="products.html">AI 컨설팅</a></li><li><a href="modules.html">AI 모듈</a></li><li><a href="platforms.html">플랫폼</a></li><li><a href="usecase.html">활용사례</a></li><li><a href="portfolio.html">포트폴리오</a></li><li><a href="pricing.html">요금제</a></li><li><a href="quote.html">견적문의</a></li><li class="nav-cta-m"><a href="diagnosis.html">무료 AI 진단 시작</a></li></ul><div class="nav-act"><a class="nav-ai" href="https://page-writer-six.vercel.app/" target="_blank" rel="noopener noreferrer">AI 기획<span class="sr-only"> (새 창에서 열림)</span><span class="nav-ai-ic" aria-hidden="true">↗</span></a><a href="diagnosis.html" class="nav-cta">무료 AI 진단 →</a><button class="burger" id="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button></div></div></header><main id="main"><div id="grantList"><h1>정부지원사업</h1>
 <nav id="grantTabs" aria-label="지원사업 보기"><a href="#matcher">맞춤 추천</a><a href="#results">전체 검색</a><select id="grantSort" aria-label="공고 정렬"><option value="">기본순</option><option value="end">마감 임박순</option><option value="new">최신 등록순</option><option value="old">오래된 등록순</option><option value="start">접수 시작순</option></select></nav>
 <section style="scroll-margin-top:100px" id="matcher" aria-label="기업별 지원사업 찾기">
@@ -138,7 +143,32 @@
    const group=no.length?'exclude':phase==='접수 예정'?'soon':need.length?'review':'likely';
    return {group,yes,no,need,score:yes.length+Number(direct)*6+hits.length*4+(phase==='접수 기간 중'?3:0)};
  }
+ const readKey='mtree.grants.read.v1';
+ function readHistory(){
+   try{
+     const ids=JSON.parse(localStorage.getItem(readKey)||'[]');
+     return new Set(Array.isArray(ids)?ids.slice(-3000):[]);
+   }catch{return new Set()}
+ }
+ let viewed=readHistory();
+ function syncRead(){
+   document.querySelectorAll('#grantList article[data-grant-id]').forEach(card=>{
+     card.classList.toggle('grant-read',viewed.has(card.dataset.grantId));
+   });
+ }
+ function rememberGrant(id){
+   if(viewed.has(id))return;
+   viewed.add(id);
+   try{localStorage.setItem(readKey,JSON.stringify([...viewed].slice(-3000)))}catch{}
+   syncRead();
+ }
+ window.addEventListener('storage',e=>{
+   if(e.key===readKey||e.key===null){viewed=readHistory();syncRead()}
+ });
+ window.addEventListener('pageshow',e=>{if(e.persisted){viewed=readHistory();syncRead()}});
  function grantLink(card,x){
+   card.dataset.grantId=x.id;
+   card.classList.toggle('grant-read',viewed.has(x.id));
    const h=add(card,'h2',''),a=add(h,'a',x.title);
    a.className='grant-title';a.href='#grant='+x.id;
  }
@@ -301,6 +331,7 @@
      if(!el('refresh').disabled)add(detail,'button','다시 조회').onclick=load;
      return;
    }
+   rememberGrant(id);
    document.title=x.title+' | 망고트리';
    add(detail,'div',[x.area,x.subarea,classify(x.period)||'접수 마감'].filter(Boolean).join('  /  ')).className='detail-kicker';
    const title=add(detail,'h1',x.title);title.tabIndex=-1;
