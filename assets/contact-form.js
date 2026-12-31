@@ -4,7 +4,9 @@
      정적 사이트(Apache·Vercel 공통)라 서버 코드 없이 동작한다.
    - 처음 한 번은 FormSubmit이 수신 주소로 「활성화 확인」 메일을 보내며, 그 메일의 버튼을 눌러야 이후 접수가 전달된다.
    - 스크립트가 없거나 실패하면 링크 원래 주소(공식 제작문의 게시판)로 이동한다.
-   - 전송 함수(window.mtContactSend)는 견적문의 페이지(assets/quote.js)도 함께 쓴다. */
+   - 전송 함수(window.mtContactSend)는 견적문의 페이지(assets/quote.js)도 함께 쓴다.
+   - 2026-12-31부터 하단 「제작문의」는 견적문의 페이지(quote.html)로 바로 이동한다. 지금은 [data-contact-open] 링크가 없어 팝업이 만들어지지 않으며,
+     링크에 data-contact-open 을 다시 달면 팝업이 그대로 동작한다. */
 (function () {
   var TO = 'mtree712@naver.com';
   var ENDPOINT = 'https://formsubmit.co/ajax/' + TO;

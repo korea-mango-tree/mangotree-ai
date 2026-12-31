@@ -312,12 +312,11 @@
   if (canGo(start)) start = canGo(start);
   if (/^#quote-/.test(location.hash) || start > 1) history.replaceState({ q: start }, '', '#quote-' + start);
   render(start, false);
-  // 첫 화면 「견적 신청하기」: 주소 기록 없이 신청서로 이동(진행 중인 단계 유지)
-  var startBtn = document.querySelector('[data-q-start]');
-  if (startBtn) startBtn.addEventListener('click', function (e) {
+  // 첫 화면 「견적 신청하기」·하단 「제작문의」: 주소 기록 없이 신청서로 이동(진행 중인 단계 유지)
+  [].forEach.call(document.querySelectorAll('[data-q-start]'), function (startBtn) { startBtn.addEventListener('click', function (e) {
     e.preventDefault();
     var t = app.querySelector('[data-q-step="' + current + '"] .q-legend');
     app.scrollIntoView({ behavior: 'smooth', block: 'start' });
     t.tabIndex = -1; t.focus({ preventScroll: true });
-  });
+  }); });
 })();
