@@ -103,15 +103,24 @@ async function showCompany(){
  if(!current(id)||!profile)return;
  active=profile;connect();
  try{
+  const facts=fetch('/ai/assets/grant-evidence.json',{cache:'no-cache',signal:AbortSignal.timeout(5000)})
+   .then(r=>r.ok?r.json():{}).catch(()=>({}));
   const r=await fetch('https://mangotree-ai.vercel.app/api/bizinfo',{credentials:'omit',signal:AbortSignal.timeout(25000)});
   if(!r.ok)throw Error();
-  const data=await r.json();
+  const data=await r.json(), evidence=await facts;
   if(!(Math.abs(Date.now()-Date.parse(data.updated))<600000))throw Error();
   if(!current(id))return;
   const rows=data.rows.filter(x=>/^PBLN_\d+$/.test(x.id)&&classify(x.period)==='접수 기간 중')
     .map(x=>({x,...decide(x,{products:'',staff:'',years:'',sales:'',...profile})}))
     .filter(v=>v.group==='likely').sort((a,b)=>b.score-a.score||a.x.period.slice(-10).localeCompare(b.x.period.slice(-10)));
-  pending={type:'mtree-grants',rows:rows.map(({x})=>({id:x.id,title:x.title,date:x.period.slice(-10).replaceAll('-','.')}))};
+  pending={type:'mtree-grants',rows:rows.map(({x})=>{
+   const fact=x.revision&&evidence[x.id]?.revision===x.revision?evidence[x.id]:null;
+   const end=x.period.match(/20\d\d[-./]?\d\d[-./]?\d\d/g)[1].replace(/\D/g,'');
+   const date=fact?.end||end.slice(0,4)+'.'+end.slice(4,6)+'.'+end.slice(6);
+   const quote=(x.rule?.amount||'').trim().split(' ※')[0].replace(/\s+-\s*$/,'');
+   return {id:x.id,title:x.title,date,amount:fact?.amount||quote||'공고문 확인',
+    label:fact?.label||(quote?'금액·비율 발췌':'지원금액'),apply:x.apply||''};
+  })};
  }catch{
   if(!current(id))return;
   pending={type:'mtree-grants',rows:[],failed:true};
