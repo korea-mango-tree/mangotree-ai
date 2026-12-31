@@ -233,3 +233,29 @@ html #main{
  #main #grantList #automatic .grant-facts strong{font-size:15px}
  #main #grantList #matchFilters:not([open]){float:none}
 }
+
+#main #grantDetail{margin:auto;max-width:920px}
+#main #grantDetail .back-list{margin-bottom:14px;background:white;border:0;padding:0}
+#main #grantDetail h1{font-size:clamp(23px,3vw,32px);margin:6px 0 10px;line-height:1.35}
+#main #grantDetail .detail-meta{margin-bottom:18px}
+#main #grantDetail .grant-facts{padding:20px;grid-template-columns:1fr 1fr auto}
+#main #grantDetail .doc-view{scroll-margin-top:90px;margin:22px 0 16px}
+#main #grantDetail .doc-bar{display:flex;align-items:center;gap:12px}
+#main #grantDetail .doc-bar h2{margin:0 auto 0 0;font-size:19px}
+#main #grantDetail .doc-bar :is(a,button){display:inline-flex;align-items:center;justify-content:center;color:#191919;background:white;border:1px solid #ddd;border-radius:10px;padding:8px 12px;font-size:14px;margin:0;min-height:40px}
+#main #grantDetail .doc-view p{font-size:13px;color:#666;margin:8px 0 12px}
+#main #grantDetail iframe{width:100%;height:clamp(460px,70dvh,880px);display:block;border:1px solid #ddd;border-radius:14px;background:white;box-sizing:border-box}
+#main #grantDetail .expanded iframe{height:calc(100dvh - 185px);min-height:560px}
+#main #grantDetail .expanded{width:min(96vw,1280px);position:relative;left:50%;transform:translateX(-50%)}
+#main #grantDetail .notice-summary{border-block:1px solid #ddd;margin:20px 0}
+#main #grantDetail .notice-summary summary{padding:18px 0;font-weight:700;cursor:pointer}
+#main #grantDetail .detail-grid{display:block}
+#main #grantDetail .detail-grid>section{border:0;border-radius:0;padding:10px 0 18px}
+@media(max-width:760px){
+ #main #grantDetail .grant-facts{grid-template-columns:1fr;padding:16px;gap:12px}
+ #main #grantDetail .grant-facts>div:not(.fact-links){display:grid;grid-template-columns:96px 1fr;align-items:center}
+ #main #grantDetail .grant-facts small{grid-column:2}
+ #main #grantDetail .doc-bar{gap:6px}
+ #main #grantDetail .doc-bar :is(a,button){font-size:13px;padding:7px}
+}
+body:has(#grantDetail:not([hidden])) .quote-fab{display:none}
