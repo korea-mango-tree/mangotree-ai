@@ -30,6 +30,24 @@
    const region=select('사업장 소재지','서울 부산 대구 인천 광주 대전 울산 세종 경기 강원 충북 충남 전북 전남 경북 경남 제주');
    const industry=select('주 업종','소프트웨어·AI 식품·농축산 광고·콘텐츠 제조 유통·쇼핑몰 외식·음식점 관광·숙박 바이오·의료 건설 수산 기타');
    const size=select('기업 규모 (선택)','소상공인 중소기업 중견기업 대기업');
+   function choose(c){
+     selected=c;q.value=c.name;options.hidden=false;agree.checked=false;profile.value='';
+     const address=(c.address||'').trim().replace(/^대한민국\s+/,'')
+       .replace(/^충청([남북])/,'충$1').replace(/^경상([남북])/,'경$1').replace(/^전라([남북])/,'전$1');
+     const category=(c.category||'').replace(/\s/g,'');
+     const rules=[
+       [/소프트웨어|프로그래밍|인공지능|시스템통합|정보기술/,'소프트웨어·AI'],
+       [/음식점|외식|카페|커피전문/,'외식·음식점'],[/수산|어업|양식업/,'수산'],
+       [/식품|농업|축산|농산|식료품/,'식품·농축산'],[/광고|콘텐츠|영상제작/,'광고·콘텐츠'],
+       [/바이오|의료|의약/,'바이오·의료'],[/숙박|여행|관광/,'관광·숙박'],
+       [/건설|건축공사/,'건설'],[/도매|소매|전자상거래|유통/,'유통·쇼핑몰'],[/제조/,'제조']
+     ];
+     region.value=address.slice(0,2)||c.region||'';
+     industry.value=c.industry||rules.find(([re])=>re.test(category))?.[1]||'';
+     size.value=c.size||(c.sme===true?'중소기업':'');
+     const filled=[region,industry,size].filter(el=>el.value).length;
+     out.textContent=filled?'자동 선택 '+filled+'개 · 사업자등록증과 비교해 확인하거나 수정하세요.':'조회 정보가 부족합니다. 소재지와 주 업종을 선택하세요.';
+   }
    const label=add(options,'label','');label.style.cssText='display:block;margin:10px 0';
    const agree=add(label,'input','');agree.type='checkbox';agree.style.cssText='width:18px;height:18px;vertical-align:middle;appearance:auto';
    label.append(' 현재 영업 중인 내 기업입니다. 맞춤 추천을 위해 상호·가린 사업자번호·영업 상태·소재지·업종·규모를 계정에 저장합니다. 저장하지 않아도 가입할 수 있습니다.');
@@ -59,7 +77,7 @@
          const b=add(out,'button',[c.name,c.masked,c.status].filter(Boolean).join(' · '));b.type='button';
          b.style.cssText='display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #bad1cc;border-radius:10px;background:white;color:#132b30;text-align:left;white-space:normal';
          b.disabled=/휴업|폐업/.test(c.status||'');
-         b.onclick=()=>{selected=c;q.value=c.name;options.hidden=false;agree.checked=false;out.textContent='사업장 소재지와 주 업종을 확인하세요.'};
+         b.onclick=()=>choose(c);
        }
      }catch{if(id===seq)out.textContent='조회에 실패했습니다. 가입한 뒤 다시 등록할 수 있습니다.'}
      finally{if(id===seq)btn.disabled=false}
