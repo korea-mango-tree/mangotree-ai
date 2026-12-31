@@ -89,3 +89,43 @@
 })();
 
 (()=>{const button=document.querySelector('[data-usecase-more]');if(!button)return;const items=[...document.querySelectorAll('[data-usecase-extra]')],count=document.querySelector('[data-usecase-more-count]');let shown=0;button.addEventListener('click',()=>{const next=items.slice(shown,shown+4);next.forEach(el=>el.hidden=false);shown+=next.length;count.textContent='('+(4+shown)+' / '+(4+items.length)+')';button.hidden=shown>=items.length;const gal=document.querySelector('[data-usecase-gallery]');if(gal&&button.hidden)gal.hidden=false;const first=next[0];if(first){first.tabIndex=-1;first.focus({preventScroll:true});first.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}});})();
+
+(function(){
+  var bar=document.querySelector('#header .nav-act');
+  if(!bar||bar.querySelector('.mt-account'))return;
+  var links=document.createElement('div'),style=document.createElement('style');
+  links.className='mt-account';
+  style.textContent=`
+  #header .mt-account{display:flex;align-items:center;gap:8px;margin-left:4px}
+  #header .mt-account a{display:flex;align-items:center;justify-content:center;min-height:32px;font-size:12px;font-weight:600;white-space:nowrap;color:#494949}
+  #header .mt-account a:hover{text-decoration:underline}
+  @media(max-width:1250px){
+    #header .mt-account{flex-direction:column;gap:0;margin:0}
+    #header .mt-account a{font-size:11px;min-height:26px}
+  }
+  @media(min-width:961px) and (max-width:1320px){
+    #header .nav,#header .nav-links{gap:12px}
+    #header .nav-links a{font-size:14px}
+    #header .nav-act>a{padding-inline:10px;font-size:14px}
+  }
+  @media(max-width:480px){
+    #header .nav{gap:4px;padding-inline:12px}
+    #header .nav-act{gap:6px}
+    #header .nav-ai{padding-inline:7px}
+    #header .logo img{height:auto;width:min(29vw,128px)}
+  }
+  @media(max-width:389px){#header .logo .plus{display:none}}
+  `;
+  document.head.appendChild(style);
+  bar.insertBefore(links,bar.querySelector('#burger'));
+  function render(member){
+    links.innerHTML=member?'<a href="grants.html#matcher">내 지원사업</a><a href="/bbs/logout.php?url=%2Fai%2F">로그아웃</a>':'<a href="member.html?mode=login">로그인</a><a href="member.html?mode=join">회원가입</a>';
+  }
+  function refresh(){
+    fetch('/ai/grant-profile.php?summary=1',{cache:'no-store',credentials:'same-origin'})
+      .then(function(r){return r.json();}).then(function(d){render(!!d.signedIn);}).catch(function(){render(false);});
+  }
+  render(false);
+  refresh();
+  window.addEventListener('pageshow',function(e){if(e.persisted)refresh();});
+})();

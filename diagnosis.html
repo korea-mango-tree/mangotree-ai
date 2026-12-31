@@ -389,7 +389,10 @@ function renderInfo(){
   var h='';
   if(saved){var cnt=Object.keys(saved.answers||{}).length;h+='<div class="dx-resume" role="status"><b>이전에 진행하던 진단이 있어요.</b> ('+cnt+'개 문항 응답)<div class="row"><button type="button" class="btn btn-dark" id="dxResume">이어서 진단하기</button><button type="button" class="btn btn-line" id="dxDiscard">새로 시작</button></div></div>';}
   var M=I.meta;
-  if(M)h+='<div class="dx-cocard"><div class="t"><b>'+esc(M.name)+'</b>'+esc([M.category,M.address].filter(Boolean).join(' · '))+(M.summary?'<br><span style="color:var(--ink-2)">'+esc(M.summary)+'</span>':'')+(metaFacts(M)?'<br><small>'+esc(metaFacts(M))+'</small>':'')+(M.source?'<br><small>출처: '+esc(M.source)+(M.checked_at?' · 조회 '+esc(String(M.checked_at).slice(0,10)):'')+'</small>':'')+(M.url?'<br><a href="'+esc(M.url)+'" target="_blank" rel="noopener">'+esc(M.url)+'</a>':'')+'</div><button type="button" id="dxReSearch">다른 기업 찾기</button></div>';
+  if(M){
+    var fields=[['사업자번호',M.bizno],['사업 상태',M.status],['소재지',M.address],['주업종',M.category],['기업 규모',M.size||(M.sme===true?'중소기업':'')],['설립일',M.established],['직원 수',M.employees!=null?M.employees+'명':'']];
+    h='<section class="dx-cocard" style="display:block;color:var(--ink);overflow-wrap:anywhere"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b>'+esc(M.name)+'</b><button type="button" id="dxReSearch">다른 기업 찾기</button></div><dl style="display:grid;grid-template-columns:76px 1fr;gap:6px;font-size:14px;margin:12px 0 0">'+fields.filter(function(a){return a[1];}).map(function(a){return '<dt style="color:var(--gray)">'+a[0]+'</dt><dd style="margin:0">'+esc(String(a[1]))+'</dd>';}).join('')+'</dl></section>'+h;
+  }
   h+='<h2>기본 정보를 확인해주세요</h2><p class="dx-lead">'+(I.auto&&I.auto.length?'검색한 기업 정보로 기본 항목을 자동으로 골라두었어요. 맞지 않으면 눌러서 바꿔주세요.':'현재 상태에 가장 가까운 답을 선택해주세요. 잘 모르는 항목은 모름을 선택할 수 있습니다.')+'</p>';
   h+='<form id="dxInfo" novalidate>';
   h+='<fieldset class="dx-field" id="f-purpose"><legend>진단 목적'+autoTag('purpose')+'<span class="req" aria-hidden="true">*</span><span class="opt">복수 선택</span></legend><div class="dx-chips">'+PURPOSES.map(function(p){return chip('purpose','checkbox',p[0],p[1],toArr(I.purpose).indexOf(p[0])>-1);}).join('')+'</div><div class="dx-err" id="e-purpose">진단 목적을 1개 이상 선택해주세요.</div></fieldset>';
@@ -724,17 +727,18 @@ if(queryInput&&COMPANY_SEARCH_ENDPOINT)queryInput.placeholder='기업명 또는 
 function focusSearch(){if(!queryInput)return;window.scrollTo({top:0,behavior:'smooth'});setTimeout(function(){queryInput.focus();},300);}
 function withTimeout(p,ms){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error('timeout'));},ms);p.then(function(v){clearTimeout(t);res(v);},function(e){clearTimeout(t);rej(e);});});}
 // 서버 응답의 출처·일부 실패·더 찾기 여부를 그대로 넘긴다 (금융위원회 → 기업정보 제공처 순서로 부르므로 시간을 넉넉히)
+function isClosed(c){return c.closed===true||/폐\s*업/.test(c.status||'');}
 function runSearch(q){
   var seq=++searchSeq;
   var number=/^[\d -]+$/.test(q);
   if(number&&q.replace(/\D/g,'').length!==10){found.textContent='사업자등록번호 10자리를 입력해주세요.';return}
   found.textContent='기업 정보를 조회하고 있습니다.';
-  function display(rows,message){
+  function display(rows,message,hideManual){
     if(seq!==searchSeq)return;
     found.replaceChildren();
     var head=document.createElement('div');head.className='hd';head.textContent=message;found.append(head);
     var ul=document.createElement('ul');ul.className='dx-co-list';found.append(ul);
-    if(!number)rows.push({name:q,manual:true});
+    if(!number&&!hideManual)rows.push({name:q,manual:true});
     rows.forEach(function(c){
       var li=document.createElement('li'),b=document.createElement('button');
       b.type='button';b.className='dx-co'+(c.manual?' manual':'');b.dataset.co=c.manual?'manual':'lookup';
@@ -749,7 +753,9 @@ function runSearch(q){
   }
   fetch(COMPANY_SEARCH_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:q}),credentials:'omit',signal:AbortSignal.timeout(14000)})
     .then(function(r){if(!r.ok)throw Error();return r.json()})
-    .then(function(d){display(d.rows,d.rows.length?'사업자 정보와 일치하는 기업을 선택하세요.':'조회 결과가 없습니다. 기업명을 확인하세요.')})
+    .then(function(d){var rows=d.rows.filter(function(c){return !isClosed(c);});
+      if(!rows.length&&d.rows.length)return display([],'표시할 기업이 없습니다. 다른 기업을 검색해주세요.',true);
+      display(rows,rows.length?'사업자 정보와 일치하는 기업을 선택하세요.':'조회 결과가 없습니다. 기업명을 확인하세요.')})
     .catch(function(){display([],'기업 조회가 지연됩니다. 잠시 후 다시 시도하거나 기업명을 직접 입력하세요.')});
 }
 if(queryInput){queryInput.placeholder='기업명 또는 사업자등록번호 10자리';queryInput.addEventListener('input',function(){searchSeq++;found.replaceChildren()})}
@@ -768,9 +774,10 @@ function inferInfo(c){
   return out;
 }
 function pickCompany(c,opener){
+  if(isClosed(c))return;
   S=fresh();lastResult=null;interests=null;
   S.info.company=String(c.name||'').slice(0,50);
-  if(!c.manual){S.info.meta={name:c.name,category:c.category||'',address:c.address||'',url:c.url||'',source:c.source||'',channels:c.channels||[],summary:c.summary||''};
+  if(!c.manual){S.info.meta={name:c.name,category:c.category||c.industry||'',address:c.address||c.region||'',size:c.size||'',url:c.url||'',source:c.source||'',channels:c.channels||[],summary:c.summary||''};
     // 공공 기업정보(설립일·직원 수·상태·가린 사업자번호·조회일)를 담는다. 대표자명은 상담 신청 메일로 나가지 않도록 담지 않는다
     var facts={established:c.established,employees:c.employees,status:c.status,closed:c.closed||undefined,tax_type:c.tax_type,market:c.market,sme:c.sme,bizno:c.business_number_masked,checked_at:c.checked_at};
     Object.keys(facts).forEach(function(k){if(facts[k]!=null&&facts[k]!=='')S.info.meta[k]=facts[k];});var inf=inferInfo(c);S.info.purpose=inf.purpose;S.info.industry=inf.industry;S.info.photoNeed=inf.photoNeed||'';S.info.detailNeed=inf.detailNeed||'';S.info.auto=inf.auto;}
