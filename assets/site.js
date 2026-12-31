@@ -115,12 +115,21 @@
     .sub-quick .wrap a{flex:1;justify-content:center;white-space:nowrap;padding:0}
     .sub-quick .sub-quick-sep{font-size:11px}
   }
-  #header .mt-account-strip{background:#f7f7f7;box-shadow:inset 0 -1px #eee}
-  #header .mt-account{display:flex;justify-content:flex-end;align-items:center;height:26px}
-  #header .mt-account a{display:inline-flex;align-items:center;height:26px;font-size:12px;font-weight:600;color:#494949;white-space:nowrap}
+  #header .mt-account-strip{background:#fff;box-shadow:inset 0 -1px #f2f2f2}
+  #header .mt-account{display:flex;justify-content:flex-end;align-items:center;height:30px}
+  #header .mt-account a{display:inline-flex;align-items:center;height:30px;font-size:12px;font-weight:600;color:#494949;white-space:nowrap}
   #header .mt-account a+a:before{content:"";height:10px;width:1px;background:#ccc;margin:0 10px}
   #header .mt-account a:hover{text-decoration:underline}
-  #header .nav{height:50px}
+  html:has(#header .mt-account-strip){scroll-padding-top:100px}
+  #header{background:#fff}
+  #header .nav{height:66px}
+  #header .nav-links.open{top:96px;max-height:calc(100dvh - 96px)}
+  .mt-header-space{height:20px;flex:none}
+  @media(max-width:960px){
+    #header .nav{height:58px}
+    #header .nav-links.open{top:88px;max-height:calc(100dvh - 88px)}
+    .mt-header-space{height:12px}
+  }
   #header .nav-ai,#header .nav-cta{min-height:36px;padding-block:0}
   @media(min-width:961px) and (max-width:1150px){
     #header .nav,#header .nav-links{gap:12px}
@@ -136,7 +145,11 @@
   `;
   document.head.appendChild(style);
   strip.appendChild(links);
-  document.getElementById('header').prepend(strip);
+  var header=document.getElementById('header');
+  header.prepend(strip);
+  var space=document.createElement('div');
+  space.className='mt-header-space';
+  header.after(space);
   function render(member){
     links.innerHTML=member?'<a href="grants.html#matcher">내 지원사업</a><a href="/bbs/logout.php?url=%2Fai%2F">로그아웃</a>':'<a href="member.html?mode=login">로그인</a><a href="member.html?mode=join">회원가입</a>';
   }
