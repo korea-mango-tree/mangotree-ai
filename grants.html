@@ -219,7 +219,7 @@
      }
      if(!wrap.isConnected)return;
      const frame=add(wrap,'iframe','');frame.title=x.title+' 공고문';frame.referrerPolicy='no-referrer';
-     frame.setAttribute('sandbox',local?'':'allow-scripts allow-same-origin');
+     frame.setAttribute('sandbox',pages?'allow-same-origin':local?'':'allow-scripts allow-same-origin');
      if(pages){
        const images=Array.from({length:pages},(_,i)=>'<img loading="'+(i?'lazy':'eager')+'" alt="공고문 '+(i+1)+'쪽" src="/ai/assets/notices/'+x.id.slice(-6)+'-'+(i+1)+'.webp">').join('');
        frame.srcdoc='<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>공고문</title><style>body{margin:0;background:#eee;font:14px sans-serif}img{display:block;width:100%;margin:0 auto 8px;background:white}input{position:fixed;opacity:0}label{position:sticky;top:0;left:0;display:block;cursor:pointer;padding:10px 14px;background:#f7f7f5;color:#191919;text-align:right}input:focus-visible+label{outline:2px solid #222;outline-offset:-3px}label:after{content:"＋ 확대"}input:checked+label:after{content:"－ 너비 맞춤"}input:checked~main{width:max(165%,800px)}</style><body><input id="zoom" type="checkbox" aria-label="공고문 확대"><label for="zoom"></label><main>'+images+'</main></body></html>';
