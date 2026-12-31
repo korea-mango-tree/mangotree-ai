@@ -46,15 +46,13 @@
 </section>
 
 <!-- 2. 핵심 서비스: Create / Connect / Grow -->
-<aside id="grant-search" aria-label="정부지원사업" style="background:#142c2a;color:white;padding:34px 6%;scroll-margin-top:96px">
-<div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;max-width:1240px;margin:auto">
-<div style="flex:1 1 280px"><strong style="font-size:clamp(22px,2vw,30px);letter-spacing:-.04em">정부지원사업 검색</strong>
-<p style="font-size:15px;color:#c6dfda;margin:7px 0 0">기업마당 공고를 지역·업종·지원 내용으로 찾아보세요.</p></div>
-<div style="flex:1.5 1 360px;min-width:0">
-<form action="grants.html#results" method="get" role="search" style="display:flex;gap:6px;background:white;padding:6px;border-radius:14px">
-<input name="keyword" type="search" maxlength="90" placeholder="예: 강원 마케팅" aria-label="정부지원사업 검색어" style="min-width:0;flex:1;font-size:16px;background:white;color:#142c2a;border:0;padding:10px">
-<button style="background:#ffce49;color:#152022;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer">검색</button></form>
-<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:14px;color:white"><a href="grants.html?keyword=판로#results">#판로</a><a href="grants.html?keyword=창업#results">#창업</a><a href="grants.html?keyword=수출#results">#수출</a><a href="grants.html#matcher" style="color:#ffda76">기업별 맞춤 조회 →</a></div></div></div></aside>
+<aside id="grant-search" aria-label="정부지원사업" style="background:#f5f0e6;color:#161616;padding:22px 5%;scroll-margin-top:96px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;max-width:1120px;margin:auto">
+<label for="grant-keyword" style="font-size:21px;font-weight:750;letter-spacing:-.04em">정부지원사업</label>
+<a href="grants.html#matcher" style="font-size:14px;font-weight:650;color:#161616">맞춤 조회 →</a>
+<form action="grants.html#results" method="get" role="search" style="display:flex;flex:1 1 430px;min-width:0;background:white;border:1px solid #dedbd4;padding:5px;border-radius:14px">
+<input id="grant-keyword" name="keyword" type="search" maxlength="90" placeholder="지역, 업종, 사업명 검색" aria-label="정부지원사업 검색어" style="min-width:0;flex:1;font-size:16px;background:white;color:#161616;border:0;padding:10px">
+<button style="background:#fee500;color:#191919;border:0;border-radius:10px;padding:12px 20px;font-weight:700;cursor:pointer">검색</button></form></div></aside>
 <section class="h-what" aria-labelledby="hWhatTitle">
   <div class="wrap">
     <div class="h-head">
