@@ -76,6 +76,7 @@ iframe.waiting{opacity:0;height:320px;pointer-events:none}
    if(path==='/'||path.startsWith('/ai/')){location.replace(target);return}
    const form=doc.querySelector('form[name=flogin],form[name=fregister],form[name=fregisterform]');
    const root=form?.parentElement.closest('.login-form,.member-skin,.register-form')||form?.parentElement;
+   doc.querySelectorAll('#sns_login .naver-sl-btn,#sns_register .naver-sl-btn,a.social_link[href*="provider=naver"]').forEach(a=>a.remove());
    if(!root){frame.classList.remove('waiting');loading.hidden=true;frame.style.height='800px';return}
    doc.body.classList.add('mt-member-ui');
    if(!form.id)form.id=form.name;
@@ -104,6 +105,8 @@ iframe.waiting{opacity:0;height:320px;pointer-events:none}
    if(form.name==='flogin'){
      form.target='_parent';
      root.querySelectorAll('a[href*="provider=kakao"]').forEach(a=>a.remove());
+     const sns=root.querySelector('#sns_login');
+     if(sns&&!sns.querySelector('a,button'))sns.remove();
    }
    function resize(){frame.style.height=Math.ceil(root.getBoundingClientRect().height+48)+'px'}
    observer=new ResizeObserver(resize);observer.observe(root);resize();
