@@ -27,8 +27,10 @@ async function collect(key) {
     const rule=analyze(x.pblancNm,target,support);
     return {id:x.pblancId,revision:plain(x.updtPnttm,25),title:plain(x.pblancNm,300),period:plain(x.reqstBeginEndDe),
       area:plain(x.pldirSportRealmLclasCodeNm),org:plain(x.jrsdInsttNm),
-      target:target.slice(0,1400),support:support.slice(0,720),tags:plain(x.hashtags),
-      rule,apply:application(x.rceptEngnHmpgUrl),method:plain(x.reqstMthPapersCn,110),
+      target,support,overview:parts.length>1?parts[0]:plain(x.bsnsSumryCn,15000),tags:plain(x.hashtags),
+      rule,apply:application(x.rceptEngnHmpgUrl),method:plain(x.reqstMthPapersCn,3000),
+      agency:plain(x.excInsttNm),contact:plain(x.refrncNm,600),file:plain(x.printFileNm),
+      subarea:plain(x.pldirSportRealmMlsfcCodeNm),
       created:plain(x.creatPnttm,20),partial:parts.length!==3||target.length>1400||support.length>720};
   });
   if(new Set(rows.map(x=>x.id)).size!==total || rows.length!==total) throw Error();

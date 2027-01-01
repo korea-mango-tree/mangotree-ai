@@ -5,15 +5,15 @@
      제출 버튼, 체크박스 동작은 그대로 두고 모양만 바꾼다. 원래 숨겨진 것([hidden], 테마의 화면 밖 체크박스)은 건드리지 않는다.
    - eyoom 체크박스는 실제 input이 화면 밖(left:-9999px)에 있고 뒤의 <i>가 그림 역할을 하므로,
      포커스·체크 표시는 input + i 로 그린다.
-   - 색: 망고트리 녹색 #07665a·#153b36, 망고색 #ffcf48. 글자 대비 4.5:1 이상. */
+   - 색: 망고트리 차콜 #161616·#161616, 망고색 #fee500. 글자 대비 4.5:1 이상. */
 
 body.mt-member-ui{
-  --m-ink:#132b30;--m-ink-2:#3d5357;--m-muted:#506669;
-  --m-green:#07665a;--m-green-d:#0b4d45;--m-green-dd:#153b36;
-  --m-mint:#f0f6f4;--m-line:#cfdcd8;--m-line-2:#9fb5af;
-  --m-mango:#ffcf48;--m-mango-d:#f5bd1f;--m-bad:#a3261c;
-  --m-focus:0 0 0 3px #fff,0 0 0 6px #0b4d45;
-  background:#f6f9f8
+  --m-ink:#161616;--m-ink-2:#3a3a3a;--m-muted:#5a554c;
+  --m-charcoal:#161616;--m-charcoal-d:#000000;--m-charcoal-dd:#161616;
+  --m-ivory:#f5f0e6;--m-line:#e2e2e2;--m-line-2:#99958d;
+  --m-mango:#fee500;--m-mango-d:#f5d400;--m-bad:#a3261c;
+  --m-focus:0 0 0 3px #fff,0 0 0 6px #161616;
+  background:#f5f0e6
 }
 
 /* ───────── 공통 범위 ───────── */
@@ -42,21 +42,21 @@ body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-looku
   font:inherit;font-size:16px;line-height:1.5;transition:border-color .15s,box-shadow .15s
 }
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-lookup) textarea{min-height:120px;resize:vertical}
-body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-lookup) :is(input,select,textarea):hover{border-color:var(--m-green)!important}
-body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-lookup) :is(input,select,textarea):focus{border-color:var(--m-green)!important}
-body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-lookup) :is(input,textarea)::placeholder{color:#6b7f82;opacity:1}
-body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-lookup) :is(input,select,textarea):is([readonly],:disabled){background:var(--m-mint);color:var(--m-ink-2)}
+body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-lookup) :is(input,select,textarea):hover{border-color:var(--m-charcoal)!important}
+body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-lookup) :is(input,select,textarea):focus{border-color:var(--m-charcoal)!important}
+body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-lookup) :is(input,textarea)::placeholder{color:#6b6458;opacity:1}
+body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform,#mt-company-lookup) :is(input,select,textarea):is([readonly],:disabled){background:var(--m-ivory);color:var(--m-ink-2)}
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform) :is(input,select,textarea)[aria-invalid=true]{border-color:var(--m-bad)!important}
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform) select{
   padding-right:42px;appearance:none;-webkit-appearance:none;cursor:pointer;
-  background-image:linear-gradient(45deg,transparent 50%,var(--m-green) 50%),linear-gradient(135deg,var(--m-green) 50%,transparent 50%);
+  background-image:linear-gradient(45deg,transparent 50%,var(--m-charcoal) 50%),linear-gradient(135deg,var(--m-charcoal) 50%,transparent 50%);
   background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat
 }
 /* 입력 칸 안 아이콘(사람·자물쇠): 숨기지 않고 칸 높이에 맞춤 */
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform) .input .icon-append,
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform) .input .icon-prepend{
   top:0;bottom:0;height:auto;width:48px;display:flex;align-items:center;justify-content:center;
-  border:0!important;background:none;color:var(--m-green);font-size:15px;line-height:1;pointer-events:none
+  border:0!important;background:none;color:var(--m-charcoal);font-size:15px;line-height:1;pointer-events:none
 }
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform) .input:has(.icon-append) input{padding-right:48px}
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform) .input:has(.icon-prepend) input{padding-left:48px}
@@ -65,7 +65,7 @@ body.mt-member-ui :is(#flogin,form[name=flogin],#fregisterform) .input:has(.icon
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform,#mt-company-lookup) :is(.note,.frm_info,.help-block,small){
   display:block;margin-top:6px;font-size:14px;line-height:1.55;color:var(--m-muted)
 }
-body.mt-member-ui :is(#fregisterform) :is(#msg_mb_id,#msg_mb_nick,#msg_mb_email,.msg){font-size:14px;font-weight:600;color:var(--m-green-d)}
+body.mt-member-ui :is(#fregisterform) :is(#msg_mb_id,#msg_mb_nick,#msg_mb_email,.msg){font-size:14px;font-weight:600;color:var(--m-charcoal-d)}
 
 /* 체크박스·라디오 (eyoom: 화면 밖 input + 그림 <i>) */
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) :is(.checkbox,.radio){
@@ -77,43 +77,43 @@ body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) :is(.
   border-radius:7px!important;background:#fff;transition:background .15s,border-color .15s
 }
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) .radio i{border-radius:50%!important}
-body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) :is(.checkbox,.radio):hover i{border-color:var(--m-green)!important}
-body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) .checkbox input:checked+i{background:var(--m-green);border-color:var(--m-green)!important}
+body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) :is(.checkbox,.radio):hover i{border-color:var(--m-charcoal)!important}
+body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) .checkbox input:checked+i{background:var(--m-charcoal);border-color:var(--m-charcoal)!important}
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) .checkbox input+i::after{
   top:0;left:0;width:100%;height:100%;font-size:12px;line-height:20px;color:#fff;text-align:center
 }
-body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) .radio input:checked+i{border-color:var(--m-green)!important}
+body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) .radio input:checked+i{border-color:var(--m-charcoal)!important}
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) .radio input+i::after{
-  top:4px;left:4px;width:12px;height:12px;border-radius:50%;background:var(--m-green)
+  top:4px;left:4px;width:12px;height:12px;border-radius:50%;background:var(--m-charcoal)
 }
 /* 테마 체크박스가 아닌 일반 체크박스·라디오 */
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform,#mt-company-lookup) input:is([type=checkbox],[type=radio]):not(.checkbox input):not(.radio input){
-  width:22px;height:22px;margin:0 8px 0 0;vertical-align:-5px;accent-color:var(--m-green)
+  width:22px;height:22px;margin:0 8px 0 0;vertical-align:-5px;accent-color:var(--m-charcoal)
 }
 
 /* 버튼 */
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform,#mt-company-lookup) :is(button,input[type=submit],input[type=button],.btn-e,.btn_submit,.btn_frmline):not(#captcha_mp3):not(#captcha_reload){
   display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;box-sizing:border-box;
-  padding:0 20px;border:1.5px solid var(--m-line-2);border-radius:12px!important;background:#fff;color:var(--m-green-dd);
+  padding:0 20px;border:1.5px solid var(--m-line-2);border-radius:12px!important;background:#fff;color:var(--m-charcoal-dd);
   font:inherit;font-size:16px;font-weight:700;line-height:1.3;text-decoration:none;cursor:pointer;
   transition:background .15s,border-color .15s,color .15s
 }
-body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform,#mt-company-lookup) :is(button,input[type=button],.btn-e,.btn_frmline):not(#captcha_mp3):not(#captcha_reload):hover{border-color:var(--m-green);background:var(--m-mint)}
-/* 주요 제출 버튼: 녹색 꽉 찬 버튼 */
+body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform,#mt-company-lookup) :is(button,input[type=button],.btn-e,.btn_frmline):not(#captcha_mp3):not(#captcha_reload):hover{border-color:var(--m-charcoal);background:var(--m-ivory)}
+/* 주요 제출 버튼: 차콜 꽉 찬 버튼 */
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) :is(button[type=submit],input[type=submit],.btn_submit),
 body.mt-member-ui :is(#flogin,form[name=flogin]) .login-btn .btn-e{
-  width:100%;min-height:56px;border-color:var(--m-green-dd);background:var(--m-green-dd);color:#fff;font-size:17px
+  width:100%;min-height:56px;border-color:var(--m-charcoal-dd);background:var(--m-charcoal-dd);color:#fff;font-size:17px
 }
-body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) :is(button[type=submit],input[type=submit],.btn_submit):hover{background:var(--m-green-d);border-color:var(--m-green-d);color:#fff}
+body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) :is(button[type=submit],input[type=submit],.btn_submit):hover{background:var(--m-charcoal-d);border-color:var(--m-charcoal-d);color:#fff}
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform,#mt-company-lookup) :is(button,input[type=submit]):disabled{opacity:.55;cursor:not-allowed}
 body.mt-member-ui :is(#fregister,#fregisterform) .btn_confirm{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:32px 0 8px}
 body.mt-member-ui :is(#fregister,#fregisterform) .btn_confirm>*{flex:1 1 220px;max-width:420px}
-body.mt-member-ui #fregisterform .btn_confirm a{display:inline-flex;align-items:center;justify-content:center;min-height:56px;border:1.5px solid var(--m-line-2);border-radius:12px;color:var(--m-green-dd);font-weight:700;text-decoration:none}
+body.mt-member-ui #fregisterform .btn_confirm a{display:inline-flex;align-items:center;justify-content:center;min-height:56px;border:1.5px solid var(--m-line-2);border-radius:12px;color:var(--m-charcoal-dd);font-weight:700;text-decoration:none}
 
 /* ───────── 로그인 ───────── */
 body.mt-member-ui .login-box .login-box-in{
   max-width:480px;height:auto;margin:0 auto;border:1px solid var(--m-line);border-radius:24px;background:#fff;
-  box-shadow:0 20px 50px rgba(19,43,48,.08);overflow:hidden
+  box-shadow:0 20px 50px rgba(22,22,22,.08);overflow:hidden
 }
 body.mt-member-ui .login-box .login-box-in .login-form{margin:0;padding:clamp(28px,6vw,48px) clamp(20px,6vw,44px)}
 body.mt-member-ui .login-box .login-form>h1{
@@ -131,7 +131,7 @@ body.mt-member-ui :is(#flogin,form[name=flogin]) .login-link a{
 }
 body.mt-member-ui :is(#flogin,form[name=flogin]) .login-link a::before{margin:0 12px 0 -12px;color:var(--m-line-2)}
 body.mt-member-ui :is(#flogin,form[name=flogin]) a:not(.social_link):not(.btn-e):not(.login-link a){display:inline-flex;align-items:center;min-height:44px;padding:0 8px;color:var(--m-ink-2)}
-body.mt-member-ui :is(#flogin,form[name=flogin]) .login-link a:hover{color:var(--m-green);text-decoration:underline;text-underline-offset:4px}
+body.mt-member-ui :is(#flogin,form[name=flogin]) .login-link a:hover{color:var(--m-charcoal);text-decoration:underline;text-underline-offset:4px}
 
 /* 소셜 로그인 (로그인 #sns_login, 가입 #sns_register): 공식 색은 유지, 크기·간격만 */
 body.mt-member-ui :is(#flogin,form[name=flogin]) #sns_login{margin:28px 0 0;padding:24px 0 0;border-top:1px solid var(--m-line)}
@@ -144,19 +144,19 @@ body.mt-member-ui :is(#flogin,form[name=flogin]) #sns_login .social-login li a{
 body.mt-member-ui :is(#flogin,form[name=flogin]) #sns_login .social-login li img{width:48px;height:48px;flex:none}
 body.mt-member-ui :is(#flogin,form[name=flogin]) #sns_login .social-login li span{margin:0 auto;padding:0 12px}
 body.mt-member-ui #sns_register{margin:0 0 24px;border:1px solid var(--m-line)!important;border-radius:20px;background:#fff;overflow:hidden}
-body.mt-member-ui #sns_register h2{margin:0;padding:18px 22px;border-bottom:1px solid var(--m-line);background:var(--m-mint);font-size:17px!important;font-weight:800;color:var(--m-ink)}
+body.mt-member-ui #sns_register h2{margin:0;padding:18px 22px;border-bottom:1px solid var(--m-line);background:var(--m-ivory);font-size:17px!important;font-weight:800;color:var(--m-ink)}
 body.mt-member-ui #sns_register .sns-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;padding:18px 22px}
 body.mt-member-ui #sns_register .sns-wrap a{display:flex;width:auto;max-width:none;float:none;align-items:center;gap:10px;min-height:52px;margin:0;border-radius:12px;font-size:15px;font-weight:700;text-decoration:none}
 
 /* ───────── 회원가입 1단계: 약관 동의 (#fregister) ───────── */
 body.mt-member-ui .member-skin{font-size:16px}
-body.mt-member-ui #fregister .content-box{margin:0 0 20px;border:1.5px solid var(--m-green)!important;border-radius:20px;background:#fff;overflow:hidden}
-body.mt-member-ui #fregister .content-box-body{padding:18px 22px;background:var(--m-mint);font-size:15px}
+body.mt-member-ui #fregister .content-box{margin:0 0 20px;border:1.5px solid var(--m-charcoal)!important;border-radius:20px;background:#fff;overflow:hidden}
+body.mt-member-ui #fregister .content-box-body{padding:18px 22px;background:var(--m-ivory);font-size:15px}
 body.mt-member-ui #fregister .content-box-body p{margin:0}
-body.mt-member-ui #fregister .content-box-body .fa-exclamation-circle{color:var(--m-green)}
+body.mt-member-ui #fregister .content-box-body .fa-exclamation-circle{color:var(--m-charcoal)}
 body.mt-member-ui #fregister .content-box-footer{padding:8px 22px}
 body.mt-member-ui #fregister .content-box-footer .checkbox{font-size:17px;font-weight:700}
-body.mt-member-ui #fregister .content-box-footer .checkbox u{color:var(--m-green)!important;text-decoration-thickness:2px;text-underline-offset:3px}
+body.mt-member-ui #fregister .content-box-footer .checkbox u{color:var(--m-charcoal)!important;text-decoration-thickness:2px;text-underline-offset:3px}
 body.mt-member-ui #fregister .member-box{margin:0 0 20px;border:1px solid var(--m-line)!important;border-radius:20px;background:#fff;overflow:hidden}
 body.mt-member-ui #fregister .member-box>header{padding:16px 22px;border-bottom:1px solid var(--m-line);background:#fff}
 body.mt-member-ui #fregister .member-box>header h5{font-size:17px;font-weight:800;color:var(--m-ink)}
@@ -164,24 +164,24 @@ body.mt-member-ui #fregister .member-box>header h5::before{content:"";display:in
 body.mt-member-ui #fregister .member-agree{padding:16px 22px}
 /* 약관 스크롤 영역: 내용은 그대로, 읽기 쉬운 크기·줄간격 */
 body.mt-member-ui #fregister :is(#register_scroll_1,#register_scroll_2){
-  height:clamp(200px,34vh,300px);padding:16px 18px;border:1px solid var(--m-line);border-radius:12px;background:#fbfcfc;
+  height:clamp(200px,34vh,300px);padding:16px 18px;border:1px solid var(--m-line);border-radius:12px;background:#fbfbfa;
   font-size:14px;line-height:1.75;color:var(--m-ink-2)
 }
 body.mt-member-ui #fregister :is(#register_scroll_1,#register_scroll_2) h5{font-size:15px;color:var(--m-ink)}
 body.mt-member-ui #fregister :is(#register_scroll_1,#register_scroll_2) .table{margin:0;font-size:14px;background:#fff}
 body.mt-member-ui #fregister :is(#register_scroll_1,#register_scroll_2) .table :is(th,td){padding:10px 12px;border-color:var(--m-line);vertical-align:top}
-body.mt-member-ui #fregister :is(#register_scroll_1,#register_scroll_2) .table thead th{background:var(--m-mint);color:var(--m-ink)}
+body.mt-member-ui #fregister :is(#register_scroll_1,#register_scroll_2) .table thead th{background:var(--m-ivory);color:var(--m-ink)}
 body.mt-member-ui #fregister .member-box>footer{padding:6px 22px 10px;border-top:1px solid var(--m-line);text-align:left}
 body.mt-member-ui #fregister .fregister-agree{margin:0;padding:0;border:0}
 body.mt-member-ui #fregister .fregister-agree label{display:block;margin:0}
-body.mt-member-ui #fregister .btn_confirm .btn-e-red{background:var(--m-green-dd);border-color:var(--m-green-dd);color:#fff}
+body.mt-member-ui #fregister .btn_confirm .btn-e-red{background:var(--m-charcoal-dd);border-color:var(--m-charcoal-dd);color:#fff}
 
 /* ───────── 회원가입 2단계: 정보 입력 (#fregisterform) ───────── */
 body.mt-member-ui #fregisterform :is(.member-box,.register-box,.tbl_frm01,.form_01,fieldset.register-fieldset){
   margin:0 0 20px;border:1px solid var(--m-line)!important;border-radius:20px;background:#fff;overflow:hidden
 }
 body.mt-member-ui #fregisterform :is(.member-box,.register-box)>header,
-body.mt-member-ui #fregisterform :is(h2,.frm_title){padding:16px 22px;margin:0;border-bottom:1px solid var(--m-line);background:var(--m-mint);font-size:17px;font-weight:800;color:var(--m-ink)}
+body.mt-member-ui #fregisterform :is(h2,.frm_title){padding:16px 22px;margin:0;border-bottom:1px solid var(--m-line);background:var(--m-ivory);font-size:17px;font-weight:800;color:var(--m-ink)}
 body.mt-member-ui #fregisterform fieldset{min-width:0;padding:8px 22px 4px;border:0}
 body.mt-member-ui #fregisterform section{margin:0 0 18px}
 body.mt-member-ui #fregisterform .row{row-gap:0}
@@ -197,7 +197,7 @@ body.mt-member-ui #fregisterform :is(.required-mark,.sound_only + strong,.label 
 /* 보안문자(그누보드 kcaptcha·reCAPTCHA): 크기와 간격만, 이미지·음성·새로고침 모두 보임 */
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) #captcha{
   display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 18px;padding:16px;
-  border:1px solid var(--m-line);border-radius:16px;background:var(--m-mint)
+  border:1px solid var(--m-line);border-radius:16px;background:var(--m-ivory)
 }
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) #captcha legend{position:static;float:left;width:100%;margin:0 0 4px;font-size:15px;line-height:1.4;text-indent:0;font-weight:700}
 body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) #captcha #captcha_img{position:static;height:52px;width:auto;max-width:100%;border:1px solid var(--m-line);border-radius:10px;background:#fff}
@@ -210,8 +210,8 @@ body.mt-member-ui :is(#flogin,form[name=flogin],#fregister,#fregisterform) .g-re
 
 /* ───────── 기업 조회 상자 (#mt-company-lookup) ───────── */
 body.mt-member-ui #mt-company-lookup{
-  margin:0 0 20px;padding:clamp(18px,4vw,28px);border:1.5px solid var(--m-green);border-radius:20px;
-  background:linear-gradient(180deg,var(--m-mint) 0,#fff 100%)
+  margin:0 0 20px;padding:clamp(18px,4vw,28px);border:1.5px solid var(--m-charcoal);border-radius:20px;
+  background:linear-gradient(180deg,var(--m-ivory) 0,#fff 100%)
 }
 body.mt-member-ui #mt-company-lookup :is(h2,h3,h4,legend,strong:first-child){margin:0 0 6px;font-size:18px;font-weight:800;color:var(--m-ink)}
 body.mt-member-ui #mt-company-lookup :is(h2,h3,h4,legend)::before{
@@ -220,9 +220,9 @@ body.mt-member-ui #mt-company-lookup :is(h2,h3,h4,legend)::before{
 body.mt-member-ui #mt-company-lookup p{margin:0 0 10px;font-size:15px;color:var(--m-ink-2)}
 body.mt-member-ui #mt-company-lookup :is(form,.lookup-row,.mt-lookup-row){display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:10px 0}
 body.mt-member-ui #mt-company-lookup :is(form,.lookup-row,.mt-lookup-row)>input{flex:1 1 220px;min-width:0}
-body.mt-member-ui #mt-company-lookup :is(form,.lookup-row,.mt-lookup-row)>:is(button,input[type=submit]),body.mt-member-ui #mt-company-lookup button[type=submit]{border-color:var(--m-green-dd);background:var(--m-green-dd);color:#fff}
-body.mt-member-ui #mt-company-lookup :is(form,.lookup-row,.mt-lookup-row)>:is(button,input[type=submit]):hover,body.mt-member-ui #mt-company-lookup button[type=submit]:hover{background:var(--m-green-d);border-color:var(--m-green-d);color:#fff}
-body.mt-member-ui #mt-company-lookup :is([role=status],output,.status,.notice){display:block;margin:8px 0 0;font-size:15px;font-weight:600;color:var(--m-green-d)}
+body.mt-member-ui #mt-company-lookup :is(form,.lookup-row,.mt-lookup-row)>:is(button,input[type=submit]),body.mt-member-ui #mt-company-lookup button[type=submit]{border-color:var(--m-charcoal-dd);background:var(--m-charcoal-dd);color:#fff}
+body.mt-member-ui #mt-company-lookup :is(form,.lookup-row,.mt-lookup-row)>:is(button,input[type=submit]):hover,body.mt-member-ui #mt-company-lookup button[type=submit]:hover{background:var(--m-charcoal-d);border-color:var(--m-charcoal-d);color:#fff}
+body.mt-member-ui #mt-company-lookup :is([role=status],output,.status,.notice){display:block;margin:8px 0 0;font-size:15px;font-weight:600;color:var(--m-charcoal-d)}
 body.mt-member-ui #mt-company-lookup :is(ul,ol){display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
 body.mt-member-ui #mt-company-lookup :is(ul,ol)>li>:is(button,a),
 body.mt-member-ui #mt-company-lookup .choices>button{
@@ -230,14 +230,14 @@ body.mt-member-ui #mt-company-lookup .choices>button{
   background:#fff;color:var(--m-ink);text-align:left;white-space:normal;font-weight:600;line-height:1.5
 }
 body.mt-member-ui #mt-company-lookup :is(ul,ol)>li>:is(button,a):hover,
-body.mt-member-ui #mt-company-lookup .choices>button:hover{border-color:var(--m-green);background:var(--m-mint);color:var(--m-ink)}
+body.mt-member-ui #mt-company-lookup .choices>button:hover{border-color:var(--m-charcoal);background:var(--m-ivory);color:var(--m-ink)}
 body.mt-member-ui #mt-company-lookup :is(ul,ol)>li>:is(button,a)[aria-pressed=true],
-body.mt-member-ui #mt-company-lookup :is(ul,ol)>li>:is(button,a)[aria-selected=true]{border-color:var(--m-green);box-shadow:inset 0 0 0 1px var(--m-green)}
+body.mt-member-ui #mt-company-lookup :is(ul,ol)>li>:is(button,a)[aria-selected=true]{border-color:var(--m-charcoal);box-shadow:inset 0 0 0 1px var(--m-charcoal)}
 body.mt-member-ui #mt-company-lookup small{font-size:13px}
 
 /* ───────── 모바일 ───────── */
 @media (max-width:767px){
-  body.mt-member-ui .login-box .login-box-in{border-radius:20px;box-shadow:0 10px 30px rgba(19,43,48,.07)}
+  body.mt-member-ui .login-box .login-box-in{border-radius:20px;box-shadow:0 10px 30px rgba(22,22,22,.07)}
   body.mt-member-ui :is(#fregister,#fregisterform) .member-agree,
   body.mt-member-ui #fregister .content-box-body,body.mt-member-ui #fregister .content-box-footer,
   body.mt-member-ui #fregister .member-box>:is(header,footer),body.mt-member-ui #fregisterform fieldset{padding-left:16px;padding-right:16px}
